@@ -1,0 +1,36 @@
+# Edge gateway for Agent HQ: https://hub.goelagents.in (or the HQ_DOMAIN set in .env)
+#
+# TLS: "tls internal" signs the certificate with Caddy's own local CA, which works offline and
+# without public DNS. Trust that CA once on this machine (setup.ps1 / setup.sh, see docs/SETUP_SOP.md).
+# When goelagents.in points at a public server, delete the "tls internal" line and Caddy
+# gets a Let's Encrypt certificate automatically.
+{
+	admin off
+	# the root CA is trusted on the host by setup.ps1 / setup.sh, not from inside the container
+	skip_install_trust
+	# port 80 belongs to Windows (http.sys) on this machine, so no HTTP->HTTPS listener
+	auto_https disable_redirects
+}
+
+{$HQ_DOMAIN:hub.goelagents.in} {
+	tls internal
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+
+	reverse_proxy hq:8000 {
+		header_up X-Forwarded-Proto https
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

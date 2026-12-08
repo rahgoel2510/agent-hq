@@ -1,0 +1,32 @@
+# secrets and machine-specific files
+.env
+*.env.local
+gateway/local-root-ca.crt
+*.pem
+*.key
+
+# data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.tgz
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+static/
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/

@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: agent-hq
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["hq:8000"]
+    # When HQ_TOKEN is set, uncomment:
+    # authorization:
+    #   credentials: your-token

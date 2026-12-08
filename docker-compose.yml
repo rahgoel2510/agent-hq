@@ -1,0 +1,98 @@
+name: agent-hq  # fixed project name: volumes stay agent-hq_* whatever the folder is called
+
+services:
+  hq:
+    build: .
+    image: agent-hq:latest
+    container_name: agent-hq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HQ_PORT:-8000}:8000"
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-none}
+      HQ_DEFAULT_MODEL: ${HQ_DEFAULT_MODEL:-llama3.1}
+      HQ_TOKEN: ${HQ_TOKEN:-}
+      HQ_MAX_CONCURRENCY: ${HQ_MAX_CONCURRENCY:-4}
+      HQ_FREE_ONLY: ${HQ_FREE_ONLY:-0}
+      HQ_LLM_CHECK_S: ${HQ_LLM_CHECK_S:-30}
+    volumes:
+      - hq-data:/data
+      - ./workspace:/workspace:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m  # Presidio + spaCy model need ~250 MB on top of the app
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  # HTTPS edge for https://hub.goelagents.in (map the name to 127.0.0.1 in the hosts file)
+  gateway:
+    image: caddy:2-alpine
+    container_name: agent-hq-gateway
+    restart: unless-stopped
+    environment:
+      HQ_DOMAIN: ${HQ_DOMAIN:-hub.goelagents.in}
+    ports:
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - gateway-data:/data
+      - gateway-config:/config
+    depends_on:
+      - hq
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  hq-data:
+  gateway-data:
+  gateway-config:

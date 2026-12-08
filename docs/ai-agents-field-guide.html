@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agents Field Guide</title>
+<meta name="claude:search" content="An animated, beginner-to-architect guide to AI agents and agentic AI, built around one IT help desk request travelling a colourful metro-map route. Readers watch animations, copy Python code for a RAG chatbot on OpenRouter free models, and see real embedding benchmark results. Covers memory, caching, PII masking, deduplication, ReAct, hallucination checks, p95 and p99 latency, and human in the loop. Similar to an interactive tutorial or explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning that grows into work: friendly at the top, exact further down
+   IDEA a city metro map: one help desk request rides a line through coloured stations, one colour per concern
+   PICTURE the live route map in the first screen, a train carrying a real request and its ticket changing at each stop
+   COLOUR deep green #00463c ground, lime-white ink, coral for privacy and trouble; each concern keeps its own line colour to the end
+   TYPE Inter Tight 700 display, Inter text
+   LAYOUT title across the top, map full width beneath, ticket under it; below, numbered stops with text beside each animation; phone stacks title, map, ticket */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1513);--ink:light-dark(#10201c,#e8f1ed);--muted:light-dark(#4b5c57,#a8b9b3);--panel:light-dark(#f3f7f5,#14201d);--rule:light-dark(#d9e3df,#25332f);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--teal:#00a39b;--amber:#f2b300;--violet:#7b61ff;--blue:#2f6fdf;--pink:#e0457b;--orange:#ff8a00;--leaf:#5aa800;--codebg:light-dark(#0f2420,#081210);--codeink:#e6f5c8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin-bottom:10px}
+h3{font-size:22px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:#fff}
+.hero p{color:#d6eadf;font-size:18px}
+.hero .lead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:18px}
+.hero .note{font-size:13px;color:#b9d8cb;margin:0}
+.fig{position:relative;min-height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#map text{font:600 13px Inter,sans-serif;fill:var(--lime);paint-order:stroke;stroke:var(--green);stroke-width:4px}
+.ticket{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline;border:2px dashed #6fa894;border-radius:14px;padding:14px 18px;margin-top:10px;background:#00382f}
+.ticket b{font-family:"Inter Tight";font-size:20px;color:var(--lime);white-space:nowrap}
+.ticket span{color:#fff;font-size:16px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .row{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);align-items:center}
+nav a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:99px;border:1px solid var(--rule)}
+nav a:hover{border-color:var(--teal)}
+nav button{flex:none;margin-left:auto}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.kicker{font-weight:600;color:var(--muted);margin-bottom:6px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.lvl{border-radius:18px;padding:18px;background:color-mix(in srgb,var(--c) 12%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;gap:10px;min-height:330px}
+.lvl h3{color:var(--ink)}
+.lvl .like{color:var(--muted);font-size:15px;margin:0}
+.bub{border-radius:14px;padding:9px 12px;font-size:15px;max-width:92%}
+.me{background:var(--panel);border:1px solid var(--rule);align-self:flex-end}
+.bot{background:color-mix(in srgb,var(--c) 22%,var(--bg));align-self:flex-start}
+.chip{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:6px 10px;border-radius:99px;background:var(--bg);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.dots{display:inline-flex;gap:4px;padding:12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.verdict{margin-top:auto;font-weight:600;font-size:15px}
+[data-at]{opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
+[data-at].on{opacity:1;transform:none}
+.steps{position:relative;margin-top:26px;display:grid;gap:28px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+.num{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 20px "Inter Tight";color:#fff;background:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent)}
+.without{border-left:4px solid var(--coral);padding:6px 12px;background:color-mix(in srgb,var(--coral) 9%,var(--bg));border-radius:0 10px 10px 0;font-size:15px;margin:10px 0}
+.code{position:relative;border-radius:14px;background:var(--codebg);color:var(--codeink)}
+.code pre{margin:0;padding:16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code button{position:absolute;top:8px;right:8px;min-height:32px;font-size:13px;background:#1d3b35;color:var(--lime);border-color:#2c5a50}
+.mini{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--rule);margin-top:12px}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pipe .chip{--c:var(--teal)}
+.arrow{color:var(--muted);font-weight:700}
+.vecs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:12px}
+.vecs i{aspect-ratio:1;border-radius:50%;background:var(--teal);opacity:.35}
+.vecs i.hit{background:var(--orange);opacity:1}
+.arch{display:grid;gap:22px;margin-top:22px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 36px;padding:clamp(18px,2.6vw,30px);border-radius:22px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.card h3{display:flex;gap:10px;align-items:center}
+.card h3 i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.wwb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.wwb div{border-radius:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--rule);font-size:14.5px}
+.wwb b{display:block;font-size:13px;color:var(--muted)}
+.stage{border-radius:16px;background:var(--bg);border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:9px;min-height:280px}
+.line{font-size:15px;padding:8px 12px;border-radius:10px;background:var(--panel)}
+.ph{font-weight:700;color:var(--coral)}
+.swap{position:relative;display:inline-grid}
+.swap>span{grid-area:1/1}
+.vault{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;padding:10px 12px;border-radius:10px;border:2px solid var(--coral)}
+.status{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;color:#fff;background:var(--c)}
+.drow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--panel);font-size:14.5px}
+.trace{font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--codebg);color:var(--codeink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:3px;min-height:300px}
+.trace .t{color:#9fd8ff}.trace .a{color:#ffc46b}.trace .o{color:#b9f0a6}.trace .f{color:#fff;font-weight:700}
+.run{height:12px;border-radius:99px;background:var(--rule);overflow:hidden}
+.run i{display:block;height:100%;width:0;background:var(--c);border-radius:99px;transition:none}
+.run i.on{width:100%;transition:width var(--dur) linear}
+.run i[data-at]{opacity:1;transform:none}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lane{border-radius:12px;padding:10px;border:2px dashed var(--rule);min-height:120px;display:flex;flex-direction:column;gap:8px}
+.lane b{font-size:13px;color:var(--muted)}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:18px;border-radius:6px;background:var(--panel)}
+.bar .tr i{display:block;height:100%;border-radius:6px;background:var(--muted);width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.bar.pick .tr i{background:var(--teal)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{background:color-mix(in srgb,var(--teal) 12%,transparent);font-weight:600}
+.decision{border-radius:14px;padding:14px 16px;background:var(--teal);color:#fff;margin:14px 0}
+.decision p{margin:0;color:#fff}
+#lat{min-height:300px}
+#lat text{font:600 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.check{display:grid;gap:8px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel);cursor:pointer}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--teal);margin-top:2px}
+.foot{background:var(--green);color:#d6eadf;font-size:14px}
+.foot p{max-width:none}
+.paused *{animation-play-state:paused!important}
+@media(max-width:900px){.card,.step{grid-template-columns:minmax(0,1fr)}.step .num{margin-bottom:-6px}.hero .lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.levels{grid-template-columns:minmax(0,1fr)}.lvl{min-height:0}.wwb{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em}}
+@media(max-width:600px){.fig#mapfig{min-height:560px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600}.lanes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="lead">
+      <div>
+        <h1>AI agents, from your first chat to a production help desk</h1>
+      </div>
+      <div>
+        <p>Follow one real request, an employee whose VPN has stopped working, as it rides the route below. Every station is something a good AI assistant needs, and this guide explains each one from scratch.</p>
+        <p class="note">Sample request with fictional names. Watch the ticket change at each stop.</p>
+      </div>
+    </div>
+    <div class="fig" id="mapfig"><svg id="map" role="img" aria-label="Route of one help desk request through ten stations: ask, mask personal data, cache check, embed, search, memory, build prompt, language model, check, reply"></svg></div>
+    <div class="ticket" aria-live="polite"><b id="tkName">You ask</b><span id="tkText">Hi, I'm Dana Lee (dana.lee@example.com). VPN says error 809 and my demo is in 30 minutes.</span></div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="row">
+  <a href="#basics">The three levels</a><a href="#build">Build the chatbot</a><a href="#embed">Embedding model</a><a href="#memory">Memory</a><a href="#cache">Caching</a><a href="#privacy">PII and privacy</a><a href="#dedupe">Deduplication</a><a href="#react">ReAct</a><a href="#halluc">Hallucination checks</a><a href="#metrics">p95 and p99</a><a href="#human">Human in the loop</a><a href="#agentic">Agentic help desk</a><a href="#checklist">Checklist</a>
+  <button id="pause" type="button" aria-pressed="false">Pause animations</button>
+</div></nav>
+
+<main>
+<section class="band" id="basics"><div class="wrap">
+  <h2>Three levels: a model talks, an agent acts, agentic AI organises</h2>
+  <p>You need only three ideas. A <b>language model</b> (LLM) is a program that has read a vast amount of text and writes replies. An <b>AI agent</b> is a language model given a job, access to a few company systems and permission to keep going until the job is done. <b>Agentic AI</b> is several agents working as a team, with a coordinator, a shared notebook and a person who approves anything risky.</p>
+  <div class="levels">
+    <div class="lvl scene" data-cycle="10" style="--c:var(--blue)">
+      <h3>1. Language model</h3><p class="like">Like an expert you can phone</p>
+      <div class="bub me" data-at="0.3">I can't log in to my laptop.</div>
+      <div class="dots" data-at="1.2" data-until="3"><i></i><i></i><i></i></div>
+      <div class="bub bot" data-at="3">Try restarting, check caps lock, or call the help desk.</div>
+      <p class="verdict" data-at="5">It talks. You still do all the work.</p>
+    </div>
+    <div class="lvl scene" data-cycle="10" style="--c:var(--teal)">
+      <h3>2. AI agent</h3><p class="like">Like a new colleague with a login</p>
+      <div class="bub me" data-at="0.3">I can't log in to my laptop.</div>
+      <span class="chip" data-at="1.4"><i></i>Read the help article</span>
+      <span class="chip" data-at="2.4"><i></i>Confirmed it is really you</span>
+      <span class="chip" data-at="3.4"><i></i>Unlocked your account</span>
+      <div class="bub bot" data-at="4.4">Done: your account is unlocked. Try again now.</div>
+      <p class="verdict" data-at="5.6">Words plus action.</p>
+    </div>
+    <div class="lvl scene" data-cycle="10" style="--c:var(--violet)">
+      <h3>3. Agentic AI</h3><p class="like">Like a whole help desk team</p>
+      <div class="bub me" data-at="0.3">Forty people can't log in.</div>
+      <span class="chip" data-at="1.3"><i></i>Coordinator: one problem, not forty</span>
+      <span class="chip" data-at="2.2"><i></i>Investigator: login server is down</span>
+      <span class="chip" data-at="3.1" style="--c:var(--pink)"><i></i>Person approves the repair</span>
+      <span class="chip" data-at="4"><i></i>Messenger: everyone kept informed</span>
+      <div class="bub bot" data-at="4.9">Fixed for all forty people.</div>
+      <p class="verdict" data-at="5.8">A team that plans, acts and checks.</p>
+    </div>
+  </div>
+  <p style="margin-top:18px"><b>The rule behind the whole guide:</b> the more an AI does on its own, the more safety checks it needs.</p>
+</div></section>
+
+<section class="band" id="build" style="background:var(--panel)"><div class="wrap">
+  <h2>Build the chatbot, step by step</h2>
+  <p>Six steps turn a bare language model into a help desk chatbot that answers from your own documents (this is called <b>RAG</b>, retrieval-augmented generation). All code uses <a href="https://openrouter.ai">OpenRouter</a> free models, with your key kept in an environment variable, never in the code.</p>
+  <div class="steps">
+    <div class="step" style="--c:var(--blue)">
+      <div class="num">1</div>
+      <div><h3>Talk to a model</h3><p>Send a message, get a reply. This is a plain chatbot.</p><div class="without"><b>On its own:</b> it guesses. Ask about your VPN and it invents menus that do not exist.</div></div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code># pip install openai
+import os
+from openai import OpenAI
+
+llm = OpenAI(base_url="https://openrouter.ai/api/v1",
+             api_key=os.environ["OPENROUTER_API_KEY"])
+
+reply = llm.chat.completions.create(
+    model="openrouter/free",   # routes to any available free model
+    messages=[{"role": "user", "content": "VPN says error 809"}])
+print(reply.choices[0].message.content)</code></pre></div>
+    </div>
+    <div class="step" style="--c:var(--teal)">
+      <div class="num">2</div>
+      <div><h3>Give it a job description</h3><p>A system prompt sets who it is, what it may do and how it answers.</p><div class="without"><b>Without it:</b> tone and rules change from one answer to the next, and it may ask for passwords.</div></div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code>SYSTEM = """You are the IT help desk assistant for Northwind Labs.
+Answer only from the articles you are given and cite them as [1], [2].
+If the articles do not cover the question, say so and offer a person.
+Never ask for, or repeat, a password."""
+
+messages = [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": question}]</code></pre></div>
+    </div>
+    <div class="step" style="--c:var(--teal)">
+      <div class="num">3</div>
+      <div><h3>Ingest your documents</h3><p>Help articles are cleaned, personal data is masked, each article is cut into chunks of about 200 words, and every chunk becomes a list of numbers (an <b>embedding</b>) that captures its meaning. The numbers go into a vector store.</p>
+        <div class="mini scene" data-cycle="9">
+          <div class="pipe">
+            <span class="chip" data-at="0.2"><i></i>vpn-remote-access.md</span><span class="arrow" data-at="1">&rarr;</span>
+            <span class="chip" data-at="1.4" style="--c:var(--coral)"><i></i>mask</span><span class="arrow" data-at="2">&rarr;</span>
+            <span class="chip" data-at="2.4"><i></i>6 chunks</span><span class="arrow" data-at="3">&rarr;</span>
+            <span class="chip" data-at="3.4" style="--c:var(--leaf)"><i></i>dedupe</span><span class="arrow" data-at="4">&rarr;</span>
+            <span class="chip" data-at="4.4"><i></i>2,048 numbers each</span><span class="arrow" data-at="5">&rarr;</span>
+            <span class="chip" data-at="5.4"><i></i>vector store</span>
+          </div>
+        </div>
+      </div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code>import hashlib, os, pathlib, httpx, numpy as np
+
+def embed(texts, kind):              # kind: "query" or "passage"
+    r = httpx.post("https://openrouter.ai/api/v1/embeddings",
+        headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"},
+        json={"model": "nvidia/nemotron-3.5-embed-1b:free",
+              "input": texts, "input_type": kind}, timeout=120)
+    return np.array([d["embedding"] for d in r.json()["data"]], "float32")
+
+def chunks(text, size=900, overlap=150):   # about 200 tokens
+    for start in range(0, len(text), size - overlap):
+        yield text[start:start + size]
+
+index, seen = [], set()
+for path in pathlib.Path("kb").glob("*.md"):
+    for piece in chunks(mask_pii(path.read_text())):
+        h = hashlib.sha256(piece.encode()).hexdigest()
+        if h not in seen:                  # skip exact duplicates
+            seen.add(h); index.append((path.name, piece))
+
+vectors = embed([p for _, p in index], "passage")
+vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)</code></pre></div>
+    </div>
+    <div class="step" style="--c:var(--orange)">
+      <div class="num">4</div>
+      <div><h3>Retrieve, then answer with sources</h3><p>The question becomes numbers too. The chunks whose numbers point the same way are the most similar in meaning; the top four go into the prompt as numbered sources.</p>
+        <div class="mini scene" data-cycle="8"><b style="font-size:14px">Question vector compared with every chunk</b>
+          <div class="vecs"><i></i><i></i><i data-at="2" class="hit"></i><i></i><i></i><i></i><i></i><i data-at="2.4" class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-at="2.8" class="hit"></i><i></i><i></i><i></i><i></i><i data-at="3.2" class="hit"></i><i></i><i></i></div>
+          <p style="margin:10px 0 0;font-size:14px" data-at="4">Top 4 chunks become sources [1] to [4] in the prompt.</p>
+        </div>
+      </div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code>def retrieve(question, k=4):
+    q = embed([mask_pii(question)], "query")[0]
+    q /= np.linalg.norm(q)
+    scores = vectors @ q                   # cosine similarity
+    best = np.argsort(-scores)[:k]
+    return [(index[i], float(scores[i])) for i in best]
+
+hits = retrieve(question)
+sources = "\n\n".join(f"[{n}] {src}\n{text}"
+                      for n, ((src, text), _) in enumerate(hits, 1))
+messages = [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Articles:\n{sources}\n\nQuestion: {question}"}]</code></pre></div>
+    </div>
+    <div class="step" style="--c:var(--blue)">
+      <div class="num">5</div>
+      <div><h3>Say "I don't know" when the articles don't cover it</h3><p>If even the best chunk is a weak match, do not call the model at all. This single gate stops a large share of made-up answers.</p><div class="without"><b>Without it:</b> the model answers anyway, confidently and wrongly.</div></div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code>MIN_SCORE = 0.30          # tuned on the evaluation questions
+if hits[0][1] &lt; MIN_SCORE:
+    return ("I couldn't find this in our help articles. "
+            "Shall I open a ticket for a person?")</code></pre></div>
+    </div>
+    <div class="step" style="--c:var(--leaf)">
+      <div class="num">6</div>
+      <div><h3>Put a chat endpoint in front</h3><p>A small web service lets any chat window, Teams bot or portal widget talk to the pipeline. In Agent HQ this is <code>POST /api/rag/chat</code> on 127.0.0.1:8001.</p></div>
+      <div class="code"><button type="button" class="copy">Copy</button><pre><code># pip install fastapi uvicorn
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Ask(BaseModel):
+    session: str
+    message: str
+
+@app.post("/chat")
+def chat(ask: Ask):
+    # mask -> cache -> retrieve -> memory -> model -> check -> unmask
+    return answer(ask.session, ask.message)</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The architect's view: making the chatbot production-grade</h2>
+  <p>The six steps give a working demo. Each station below is what separates that demo from something a company can trust with real employees and real data. For each one: why it matters, what goes wrong without it, and what you gain.</p>
+  <div class="arch">
+
+  <article class="card" id="embed" style="--c:var(--teal)">
+    <div>
+      <h3><i></i>Choosing the embedding model</h3>
+      <p>The embedding model decides which chunks the chatbot finds. If retrieval misses, even the best language model answers from the wrong article. So the model was chosen by testing, not by reputation: 36 real help desk questions (30 answerable, 6 deliberately not in the articles) against the 39 chunks of the sample knowledge base.</p>
+      <p><b>What was measured</b></p>
+      <ul>
+        <li><b>Recall@1, @3:</b> how often the right chunk is first, or in the top three.</li>
+        <li><b>MRR and nDCG:</b> how high the right chunk ranks on average.</li>
+        <li><b>Paraphrase recall:</b> questions worded differently from the article, where keyword search fails.</li>
+        <li><b>Refusal accuracy:</b> whether a score threshold separates answerable from unanswerable questions.</li>
+        <li><b>Latency, ingest time, vector size, cost:</b> what it costs to run.</li>
+      </ul>
+      <div class="decision"><p><b>Chosen: Nemotron 3.5 Embed 1B (free on OpenRouter), with query and passage types, dense search only.</b> It ties the 8B model on every retrieval score, ingests 4 times faster (2.2 s against 9.8 s), answers faster (584 ms against 681 ms at p50) and needs half the storage (2,048 numbers per chunk against 4,096).</p></div>
+      <p><b>Trade-off accepted:</b> the 8B model separates unanswerable questions slightly better (refusal accuracy 1.00 against 0.94), so the 0.30 threshold is backed by the hallucination checks further down. <b>Caveat:</b> a 36-question set is small; rerun <code>rag_bench.py</code> whenever the articles grow.</p>
+    </div>
+    <div>
+      <b>Recall@1: the right chunk ranked first (30 answerable questions)</b>
+      <div class="bars" id="bars"></div>
+      <div class="scroll" style="margin-top:16px"><table class="stack" id="benchT"><thead><tr><th>Setup</th><th class="n">R@3</th><th class="n">MRR</th><th class="n">Paraphrase R@1</th><th class="n">p50 ms</th><th class="n">Dims</th></tr></thead><tbody></tbody></table></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">Source: rag_bench.py on the Agent HQ sample knowledge base. Hybrid = vectors plus keyword search fused with RRF; it lowered Recall@1 because keyword hits pulled in wrong sections on paraphrased questions.</p>
+    </div>
+  </article>
+
+  <article class="card" id="memory" style="--c:var(--violet)">
+    <div>
+      <h3><i></i>Memory: short-term, summary and long-term</h3>
+      <p>A model forgets everything between calls. Memory is what you choose to send back in. Agent HQ keeps the last 6 messages word for word, folds older ones into a running summary after 10, and stores lasting facts as long-term memories (up to 3 recalled per question, only if similarity is at least 0.45). A new fact that is 0.90 similar to an old one updates it instead of piling up.</p>
+      <div class="wwb"><div><b>Why it matters</b>Follow-up questions make sense.</div><div><b>Without it</b>"As I said earlier..." and repeated questions.</div><div><b>What you gain</b>Personal answers that fix root causes.</div></div>
+      <p>All memory is stored masked, so it never holds a real name or email.</p>
+    </div>
+    <div class="stage scene" data-cycle="12">
+      <div class="line" data-at="0.3" data-until="6.5">You: VPN fails with error 809.</div>
+      <div class="line" data-at="1.1" data-until="6.5">Bot: Your certificate expired; I renewed it [1].</div>
+      <div class="line" data-at="1.9" data-until="6.5">You: Thanks, it works.</div>
+      <div class="line" data-at="2.7">You: By the way, I prefer fingerprint sign-in.</div>
+      <div class="line" data-at="3.5">Bot: Noted for next time.</div>
+      <div class="line" data-at="6.5" style="border:2px solid var(--violet)"><b>Running summary:</b> VPN error 809 fixed by renewing the certificate.</div>
+      <span class="chip" data-at="7.6" style="--c:var(--violet)"><i></i>Long-term memory: [PERSON_1] prefers fingerprint sign-in</span>
+    </div>
+  </article>
+
+  <article class="card" id="cache" style="--c:var(--amber)">
+    <div>
+      <h3><i></i>Caching: never pay twice for the same answer</h3>
+      <p>Many people ask the same thing. Four caches cut cost and waiting:</p>
+      <ul>
+        <li><b>Answer cache:</b> the exact same masked question within 24 hours.</li>
+        <li><b>Semantic cache:</b> a differently worded question with cosine similarity of at least 0.95.</li>
+        <li><b>Embedding cache:</b> the same text is never sent for embedding twice.</li>
+        <li><b>Prompt caching:</b> the provider reuses the long, fixed system prompt.</li>
+      </ul>
+      <div class="wwb"><div><b>Why it matters</b>Most cost is repeated work.</div><div><b>Without it</b>Cost and delay grow with every user.</div><div><b>What you gain</b>Instant replies to common questions.</div></div>
+      <p>Cache keys are masked questions, so one person's details are never served to another. Re-ingesting the articles clears affected answers.</p>
+    </div>
+    <div class="stage scene" data-cycle="9">
+      <div class="line" data-at="0.2">"How do I reset my password?"</div>
+      <div class="run" style="--c:var(--teal);--dur:3.2s"><i data-at="0.6"></i></div>
+      <div class="drow" data-at="3.9">Full route: embed, search, model<span class="status" style="--c:var(--teal)">about 3 s</span></div>
+      <div class="line" data-at="4.6" style="margin-top:10px">"how can i reset my password"</div>
+      <div class="run" style="--c:var(--amber);--dur:.25s"><i data-at="5.1"></i></div>
+      <div class="drow" data-at="5.5">Semantic cache hit, similarity 0.97<span class="status" style="--c:var(--amber)">instant</span></div>
+      <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Sample timings.</p>
+    </div>
+  </article>
+
+  <article class="card" id="privacy" style="--c:var(--coral)">
+    <div>
+      <h3><i></i>PII masking and data privacy</h3>
+      <p>Personal data (names, emails, phone numbers, IDs, secrets) is replaced with placeholders <b>before</b> anything leaves the app: before the model, the logs, the caches and the database. Detection uses Presidio plus a pattern backstop. The real values sit in a vault that lives in memory for this session only, and are swapped back only in the reply shown to the person who wrote them.</p>
+      <div class="wwb"><div><b>Why it matters</b>Free model endpoints may log prompts.</div><div><b>Without it</b>Personal data leaks; legal breach.</div><div><b>What you gain</b>Safe to run on real tickets.</div></div>
+      <p>The same person keeps the same placeholder, so the model can still reason ("[PERSON_1] asked twice"). Company and office names are allow-listed so they are not masked by mistake.</p>
+    </div>
+    <div class="stage scene" data-cycle="11">
+      <div class="line">Hi, I'm <span class="swap"><span data-at="0" data-until="2">Dana Lee</span><span class="ph" data-at="2">[PERSON_1]</span></span>, <span class="swap"><span data-at="0" data-until="2.6">dana.lee@example.com</span><span class="ph" data-at="2.6">[EMAIL_1]</span></span>, phone <span class="swap"><span data-at="0" data-until="3.2">+44 7700 900123</span><span class="ph" data-at="3.2">[PHONE_1]</span></span>. VPN error 809.</div>
+      <div class="vault" data-at="4"><b>[PERSON_1]</b><span>Dana Lee</span><b>[EMAIL_1]</b><span>dana.lee@example.com</span><b>[PHONE_1]</b><span>+44 7700 900123</span></div>
+      <p style="font-size:13px;margin:0" data-at="4">Vault: this session only, never written to disk.</p>
+      <div class="drow" data-at="5.4">The model sees only placeholders<span class="status" style="--c:var(--coral)">masked</span></div>
+      <div class="bub bot" data-at="7" style="--c:var(--leaf);max-width:100%">To Dana: Dana, your VPN certificate expired; it's renewed now.</div>
+    </div>
+  </article>
+
+  <article class="card" id="dedupe" style="--c:var(--leaf)">
+    <div>
+      <h3><i></i>Deduplication at ingestion</h3>
+      <p>Copied and lightly edited articles are everywhere. Duplicates waste storage, and worse, they fill the top four sources with the same text, pushing out the chunk that answers the question. Four layers catch them:</p>
+      <ol>
+        <li><b>Same file content:</b> identical SHA-256 hash.</li>
+        <li><b>Same chunk text:</b> a chunk already indexed elsewhere.</li>
+        <li><b>Near duplicate:</b> MinHash similarity of 0.80 or more.</li>
+        <li><b>Same meaning:</b> embedding similarity of 0.97 or more.</li>
+      </ol>
+      <div class="wwb"><div><b>Why it matters</b>Sources stay varied.</div><div><b>Without it</b>Four copies of one paragraph.</div><div><b>What you gain</b>Smaller index, better answers.</div></div>
+    </div>
+    <div class="stage scene" data-cycle="10">
+      <div class="drow" data-at="0.4">it-password-and-mfa.md<span class="status" style="--c:var(--leaf)">indexed</span></div>
+      <div class="drow" data-at="1.4">vpn-remote-access.md<span class="status" style="--c:var(--leaf)">indexed</span></div>
+      <div class="drow" data-at="2.4">vpn-remote-access-copy.md<span class="status" style="--c:var(--coral)">duplicate file</span></div>
+      <div class="drow" data-at="3.4">laptops-and-hardware.md<span class="status" style="--c:var(--leaf)">indexed</span></div>
+      <div class="drow" data-at="4.4">leave-policy.md<span class="status" style="--c:var(--leaf)">indexed</span></div>
+      <p style="font-size:14px;margin:6px 0 0" data-at="5.4">The copy is recorded as a duplicate of the original, so editing either one later is handled correctly.</p>
+    </div>
+  </article>
+
+  <article class="card" id="react" style="--c:var(--orange)">
+    <div>
+      <h3><i></i>ReAct: reason, act, observe, repeat</h3>
+      <p>ReAct is the loop that turns a chatbot into an agent. The model writes a short <b>thought</b>, picks an <b>action</b> (a tool call), reads the <b>observation</b> (the tool's result), and repeats until it can give a final answer. Each tool is on an allow-list, every step is logged, and the loop stops after a fixed number of turns (6 here).</p>
+      <div class="wwb"><div><b>Why it matters</b>Real problems need several steps.</div><div><b>Without it</b>One guess, no checking.</div><div><b>What you gain</b>Answers based on live facts.</div></div>
+      <p>Risky actions are not decided by the model alone: they go through the approval rules in <a href="#human">human in the loop</a>.</p>
+    </div>
+    <div class="trace scene" data-cycle="14">
+      <span class="t" data-at="0.3">Thought: error 809; look it up first.</span>
+      <span class="a" data-at="1.3">Action: search_kb("VPN error 809")</span>
+      <span class="o" data-at="2.3">Observation: [1] 809 = expired certificate or blocked port.</span>
+      <span class="t" data-at="3.4">Thought: check this user's certificate.</span>
+      <span class="a" data-at="4.4">Action: vpn_cert_status(user="[PERSON_1]")</span>
+      <span class="o" data-at="5.4">Observation: expired yesterday.</span>
+      <span class="t" data-at="6.5">Thought: renewal is low risk and self-service.</span>
+      <span class="a" data-at="7.5">Action: renew_vpn_cert(user="[PERSON_1]")</span>
+      <span class="o" data-at="8.5">Observation: new certificate issued.</span>
+      <span class="f" data-at="9.6">Final answer: your certificate expired; I renewed it. Reconnect now [1].</span>
+    </div>
+  </article>
+
+  <article class="card" id="halluc" style="--c:var(--blue)">
+    <div>
+      <h3><i></i>Hallucination checks</h3>
+      <p>A hallucination is a confident statement with nothing behind it. Defences are layered, cheapest first:</p>
+      <ol>
+        <li><b>Retrieval gate:</b> best match below 0.30, no model call (step 5).</li>
+        <li><b>Cite or drop:</b> every claim must carry a source number.</li>
+        <li><b>Groundedness check:</b> a second model checks each sentence against the cited chunk; unsupported sentences are removed.</li>
+        <li><b>Abstain and escalate:</b> if too little survives, hand over to a person.</li>
+      </ol>
+      <div class="wwb"><div><b>Why it matters</b>One wrong answer costs trust.</div><div><b>Without it</b>Invented steps sound official.</div><div><b>What you gain</b>Answers you can audit.</div></div>
+    </div>
+    <div class="stage scene" data-cycle="10">
+      <div class="drow" data-at="0.3">Error 809 usually means your VPN certificate expired [1].<span class="status" data-at="2" style="--c:var(--leaf)">supported</span></div>
+      <div class="drow" data-at="0.6">Renew it from the Company Portal app [2].<span class="status" data-at="3" style="--c:var(--leaf)">supported</span></div>
+      <div class="drow" data-at="0.9">Client version 4.2 fixes this permanently.<span class="status" data-at="4" style="--c:var(--coral)">no source: removed</span></div>
+      <p style="font-size:14px;margin:6px 0 0" data-at="5.2"><b>Groundedness: 2 of 3 sentences.</b> The unsupported one never reaches the user, and the case joins the test set.</p>
+    </div>
+  </article>
+
+  <article class="card" id="metrics" style="--c:var(--blue)">
+    <div>
+      <h3><i></i>Evaluation and p95 / p99 latency</h3>
+      <p>An average hides the people who waited longest. <b>p95</b> is the time 95 out of 100 requests beat; <b>p99</b>, 99 out of 100. If p50 is 1.5 s but p99 is 8 s, one person in a hundred waits more than 8 seconds, and at 20,000 questions a month that is 200 frustrated people.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Example target</th><th>Where it comes from</th></tr></thead><tbody>
+        <tr><td>Answer latency</td><td>p95 under 4 s, p99 under 8 s</td><td>Prometheus histogram, histogram_quantile</td></tr>
+        <tr><td>Retrieval recall@3</td><td>0.95 or higher</td><td>Evaluation questions, every release</td></tr>
+        <tr><td>Groundedness</td><td>0.95 or higher</td><td>Checker model, weekly sample</td></tr>
+        <tr><td>Correct refusals</td><td>0.90 or higher</td><td>Unanswerable test questions</td></tr>
+        <tr><td>Thumbs up, escalation rate</td><td>Rising, falling</td><td>Live feedback</td></tr>
+      </tbody></table></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">Targets are examples to adapt. The chart replays simulated requests.</p>
+    </div>
+    <div>
+      <b>Requests arriving: response time in seconds</b>
+      <div class="fig" id="lat"><svg id="latsvg" role="img" aria-label="Histogram of simulated response times with p50, p95 and p99 markers"></svg></div>
+    </div>
+  </article>
+
+  <article class="card" id="human" style="--c:var(--pink)">
+    <div>
+      <h3><i></i>Human in the loop</h3>
+      <p>People stay in charge where mistakes are expensive. A request goes to a person when confidence is below 0.70, when the action changes production or grants access, when the user asks for a human, or when they are unhappy twice. The person sees a summary, the sources and the proposed action, and can approve, edit or reject; every decision becomes training data for the next release.</p>
+      <div class="wwb"><div><b>Why it matters</b>Some actions cannot be undone.</div><div><b>Without it</b>One bad action, lost trust.</div><div><b>What you gain</b>Speed where safe, control where not.</div></div>
+    </div>
+    <div class="stage scene" data-cycle="11">
+      <div class="lanes">
+        <div class="lane"><b>Answered automatically</b>
+          <div class="drow" data-at="1">How do I add a printer?<span class="status" style="--c:var(--leaf)">0.92</span></div>
+          <div class="drow" data-at="5">Reset my VPN profile<span class="status" style="--c:var(--leaf)">0.88</span></div>
+        </div>
+        <div class="lane" style="border-color:var(--pink)"><b>Waiting for a person</b>
+          <div class="drow" data-at="2.5">Give me admin on the finance server<span class="status" style="--c:var(--pink)">access</span></div>
+          <div class="drow" data-at="3.8">Something is weird with my laptop<span class="status" style="--c:var(--pink)">0.41</span></div>
+        </div>
+      </div>
+      <div class="drow" data-at="6.5" style="border:2px solid var(--pink)">Finance admin request: manager approval sent<span class="status" style="--c:var(--pink)">approve / reject</span></div>
+    </div>
+  </article>
+
+  <article class="card" id="agentic" style="--c:var(--violet)">
+    <div>
+      <h3><i></i>From chatbot to agentic L1/L2 help desk</h3>
+      <p>Put the pieces together and add a coordinator. <b>L1</b> requests (passwords, access, how-to) are solved by the chatbot agent with its tools. <b>L2</b> problems (outages, errors in logs) go to a diagnostics agent that gathers evidence, then to an engineer with a ready-made case pack. The coordinator spots when many tickets are one incident.</p>
+      <p>The full design, rollout plan, ROI and interview questions are in the <a href="https://claude.ai/artifact/8ZcrHwck9wosL7geq5ambv">AI Architect Prep Guide</a>.</p>
+    </div>
+    <div class="stage scene" data-cycle="10">
+      <span class="chip" data-at="0.3" style="--c:var(--violet)"><i></i>Coordinator: 40 tickets, one incident</span>
+      <span class="chip" data-at="1.4" style="--c:var(--teal)"><i></i>L1 agent: replies to all 40 with status</span>
+      <span class="chip" data-at="2.5" style="--c:var(--orange)"><i></i>L2 agent: logs show login server certificate expired</span>
+      <span class="chip" data-at="3.6" style="--c:var(--pink)"><i></i>Engineer approves the renewal</span>
+      <span class="chip" data-at="4.7" style="--c:var(--leaf)"><i></i>Resolved; incident saved to shared memory</span>
+    </div>
+  </article>
+  </div>
+</div></section>
+
+<section class="band" id="checklist" style="background:var(--panel)"><div class="wrap">
+  <h2>Launch checklist</h2>
+  <p>Tick each one before real employees use the chatbot. Your ticks are kept in this browser only.</p>
+  <div class="check" id="checks"></div>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <p>Embedding results come from rag_bench.py on the Agent HQ sample knowledge base (39 chunks, 36 questions). Timings in the caching and latency animations are simulated; names and emails are fictional.</p>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stations = [
+  ['You ask', 'Hi, I\'m Dana Lee (dana.lee@example.com). VPN says error 809 and my demo is in 30 minutes.', '--lime'],
+  ['Mask PII', 'Hi, I\'m [PERSON_1] ([EMAIL_1]). VPN says error 809... Real values stay in this session\'s vault.', '--coral'],
+  ['Cache check', 'No similar question in the last 24 hours (best match 0.71, needs 0.95). Carry on.', '--amber'],
+  ['Embed', 'The question becomes 2,048 numbers with Nemotron 3.5 Embed 1B (free).', '--teal'],
+  ['Search', 'Best match: vpn-remote-access.md, section Error 809. Four chunks kept as sources.', '--teal'],
+  ['Memory', 'Recalled: [PERSON_1] had a VPN certificate renewed in March.', '--violet'],
+  ['Build prompt', 'Rules + 4 numbered sources + summary + last 6 messages + the question.', '--lime'],
+  ['LLM', 'openrouter/free writes the answer and cites [1] and [2].', '--lime'],
+  ['Check', 'Every sentence is backed by a source. Confidence 0.86, above 0.70: no person needed.', '--blue'],
+  ['Reply', 'Dana, error 809 means your certificate expired [1]; renew it in Company Portal [2]. Name unmasked only for Dana.', '--leaf']
+];
+const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map = document.getElementById('map');
+const tkName = document.getElementById('tkName'), tkText = document.getElementById('tkText');
+let pts = [], train = null, rings = [], lastIdx = -1;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawMap() {
+  const W = map.clientWidth, H = map.clientHeight, n = stations.length, wide = W >= 640;
+  pts = stations.map((s, i) => wide ? [36 + i * (W - 72) / (n - 1), H * 0.48] : [40, 30 + i * (H - 60) / (n - 1)]);
+  let svg = '';
+  const [cx, cy] = pts.at(2), [rx, ry] = pts.at(9), [kx, ky] = pts.at(8);
+  if (wide) {
+    svg += `<path d="M${cx} ${cy} C${cx} ${H * 0.14} ${cx + 40} ${H * 0.12} ${cx + 80} ${H * 0.12} L${rx - 80} ${H * 0.12} C${rx - 40} ${H * 0.12} ${rx} ${H * 0.14} ${rx} ${ry}" fill="none" stroke="${cv('--amber')}" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+    svg += `<text x="${(cx + rx) / 2}" y="${H * 0.12 - 10}" text-anchor="middle">Cache hit: straight to the reply</text>`;
+    svg += `<path d="M${kx} ${ky} L${kx} ${H * 0.86 - 12}" stroke="${cv('--pink')}" stroke-width="5" stroke-linecap="round"/><circle cx="${kx}" cy="${H * 0.86}" r="10" fill="${cv('--green')}" stroke="${cv('--pink')}" stroke-width="4"/>`;
+    svg += `<text x="${kx - 18}" y="${H * 0.86 + 5}" text-anchor="end">Unsure or risky: a person takes over</text>`;
+  } else {
+    svg += `<path d="M${cx} ${cy} H14 V${ry} H${rx}" fill="none" stroke="${cv('--amber')}" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+    const lx = 62 + 'Check'.length * 8 + 14;
+    svg += `<path d="M${lx} ${ky} H${W - 34}" stroke="${cv('--pink')}" stroke-width="4" stroke-linecap="round"/><circle cx="${W - 24}" cy="${ky}" r="9" fill="${cv('--green')}" stroke="${cv('--pink')}" stroke-width="4"/>`;
+    svg += `<text x="${W - 24}" y="${ky - 16}" text-anchor="end">Person</text>`;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const [x1, y1] = pts.at(i), [x2, y2] = pts.at(i + 1);
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cv(stations.at(i + 1).at(2))}" stroke-width="9" stroke-linecap="round"/>`;
+  }
+  stations.forEach((s, i) => {
+    const [x, y] = pts.at(i), up = i % 2 === 0;
+    svg += `<circle class="ring" cx="${x}" cy="${y}" r="10" fill="#fff" stroke="${cv(s.at(2) === '--lime' ? '--leaf' : s.at(2))}" stroke-width="4"/>`;
+    svg += wide ? `<text x="${x}" y="${up ? y - 22 : y + 32}" text-anchor="middle">${esc(s.at(0))}</text>` : `<text x="${x + 22}" y="${y + 5}">${esc(s.at(0))}</text>`;
+  });
+  svg += `<g id="train"><circle r="16" fill="${cv('--coral')}" opacity=".3"/><circle r="9" fill="${cv('--coral')}" stroke="#fff" stroke-width="3"/></g>`;
+  map.innerHTML = svg;
+  train = map.querySelector('#train');
+  rings = [...map.querySelectorAll('.ring')];
+  lastIdx = -1;
+}
+const mapRO = new ResizeObserver(drawMap); mapRO.observe(map);
+const DWELL = 1500, MOVE = 700, SEG = DWELL + MOVE, LOOP = stations.length * SEG + 1500;
+function moveTrain(T) {
+  if (!train || !pts.length) return;
+  const t = T % LOOP, i = Math.min(stations.length - 1, Math.floor(t / SEG)), f = t - i * SEG;
+  let [x, y] = pts.at(i);
+  if (f > DWELL && i < stations.length - 1) {
+    const k = (f - DWELL) / MOVE, e = k * k * (3 - 2 * k), [x2, y2] = pts.at(i + 1);
+    x += (x2 - x) * e; y += (y2 - y) * e;
+  }
+  train.setAttribute('transform', `translate(${x} ${y})`);
+  if (i !== lastIdx) {
+    lastIdx = i;
+    tkName.textContent = stations.at(i).at(0);
+    tkText.textContent = stations.at(i).at(1);
+    rings.forEach((r, j) => r.setAttribute('r', j === i ? 13 : 10));
+  }
+}
+
+const bench = [
+  ['Embed 1B, query/passage types (chosen)', 0.967, 1.0, 0.983, 0.944, 584, 2048, true],
+  ['Embed 8B, query/passage types', 0.967, 1.0, 0.983, 0.944, 681, 4096],
+  ['Embed 1B, plain text', 0.967, 1.0, 0.983, 0.944, 652, 2048],
+  ['Embed 1B, text prefixes', 0.967, 1.0, 0.978, 0.944, 596, 2048],
+  ['Hybrid 8B + keywords', 0.9, 1.0, 0.939, 0.833, 681, 4096],
+  ['Hybrid 1B + keywords', 0.867, 0.967, 0.917, 0.778, 584, 2048],
+  ['Keyword search only (BM25)', 0.633, 0.833, 0.753, 0.556, 0, null]
+];
+const bars = document.getElementById('bars');
+bars.innerHTML = bench.map(b => `<div class="bar${b.at(7) ? ' pick' : ''}"><span>${esc(b.at(0))}</span><span class="tr"><i data-w="${b.at(1) * 100}"></i></span><span class="v">${b.at(1).toFixed(2)}</span></div>`).join('');
+document.querySelector('#benchT tbody').innerHTML = bench.map(b => `<tr${b.at(7) ? ' class="pick"' : ''}><td>${esc(b.at(0))}</td><td class="n">${b.at(2).toFixed(2)}</td><td class="n">${b.at(3).toFixed(2)}</td><td class="n">${b.at(4).toFixed(2)}</td><td class="n">${b.at(5) ? b.at(5) : 'under 1'}</td><td class="n">${b.at(6) ? b.at(6).toLocaleString('en-US') : 'none'}</td></tr>`).join('');
+requestAnimationFrame(() => setTimeout(() => bars.querySelectorAll('i').forEach(i => { i.style.width = i.dataset.w + '%'; }), 200));
+
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const lat = Array.from({length: 400}, () => {
+  if (rnd() < 0.18) return 0.05 + rnd() * 0.25;
+  const g = Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+  return Math.min(9.8, Math.exp(0.35 + 0.48 * g));
+});
+const latsvg = document.getElementById('latsvg');
+const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.at(Math.min(s.length - 1, Math.floor(p * s.length))); };
+let latShown = -1;
+function drawLat(count) {
+  const W = latsvg.clientWidth, H = latsvg.clientHeight;
+  if (!W || !H) return;
+  const data = lat.slice(0, Math.max(1, count)), bins = new Array(20).fill(0);
+  data.forEach(v => { bins[Math.min(19, Math.floor(v / 0.5))]++; });
+  const L = 34, R = W - 12, B = H - 34, T = 62, bw = (R - L) / 20, X = v => L + v / 10 * (R - L);
+  const peak = Math.max(40, ...bins);
+  let s = `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="${cv('--muted')}"/>`;
+  bins.forEach((c, i) => { const h = c / peak * (B - T); s += `<rect x="${L + i * bw + 1}" y="${B - h}" width="${bw - 2}" height="${h}" rx="3" fill="${cv('--blue')}" opacity=".75"/>`; });
+  const step = W < 520 ? 4 : 2;
+  for (let v = 0; v <= 10; v += step) s += `<text x="${X(v)}" y="${B + 20}" text-anchor="middle">${v} s</text>`;
+  [['p50', 0.5, 16, '--leaf'], ['p95', 0.95, 34, '--amber'], ['p99', 0.99, 52, '--coral']].forEach(m => {
+    const v = pct(data, m.at(1)), x = X(v);
+    s += `<line x1="${x}" x2="${x}" y1="${m.at(2) + 6}" y2="${B}" stroke="${cv(m.at(3))}" stroke-width="3" stroke-dasharray="5 4"/>`;
+    s += `<text x="${Math.min(x + 6, R - 90)}" y="${m.at(2)}">${m.at(0)} ${v.toFixed(1)} s</text>`;
+  });
+  s += `<text x="${R}" y="${B - (B - T) - 8 < 70 ? 74 : T}" text-anchor="end">${data.length} requests</text>`;
+  latsvg.innerHTML = s;
+}
+const latRO = new ResizeObserver(() => drawLat(latShown < 0 ? lat.length : latShown)); latRO.observe(latsvg);
+
+const scenes = [...document.querySelectorAll('.scene')].map(el => ({
+  cycle: +el.dataset.cycle * 1000,
+  items: [...el.querySelectorAll('[data-at]')].map(e => ({e, at: +e.dataset.at * 1000, until: e.dataset.until ? +e.dataset.until * 1000 : Infinity}))
+}));
+let paused = false, t0 = performance.now(), pausedAt = 0;
+function frame(now) {
+  if (!paused) {
+    const T = now - t0;
+    for (const sc of scenes) { const t = T % sc.cycle; for (const it of sc.items) it.e.classList.toggle('on', t >= it.at && t < it.until); }
+    moveTrain(T);
+    const lt = T % 14000, c = Math.min(lat.length, Math.floor(lt / 25));
+    if (c !== latShown) { latShown = c; drawLat(c); }
+  }
+  requestAnimationFrame(frame);
+}
+if (reduce) {
+  for (const sc of scenes) for (const it of sc.items) it.e.classList.toggle('on', it.until === Infinity);
+  setTimeout(() => moveTrain(9 * SEG), 50);
+  latShown = lat.length;
+} else requestAnimationFrame(frame);
+
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  if (paused) pausedAt = performance.now(); else t0 += performance.now() - pausedAt;
+  document.body.classList.toggle('paused', paused);
+  pauseBtn.textContent = paused ? 'Play animations' : 'Pause animations';
+  pauseBtn.setAttribute('aria-pressed', String(paused));
+});
+
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Select and copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+}));
+
+const items = [
+  'Embedding model chosen by measured recall on our own questions, not by reputation',
+  'Every article masked, chunked and deduplicated before it is indexed',
+  'Personal data masked before the model, logs, caches and database; vault kept in memory only',
+  'Refusal threshold tuned so unanswerable questions get "I don\'t know", not a guess',
+  'Every answer cites its sources; unsupported sentences removed by a groundedness check',
+  'Answer, semantic and embedding caches on, with expiry and clearing on re-ingest',
+  'Memory stored masked, with summaries and a limit on recalled facts',
+  'Tools allow-listed; risky or access-granting actions wait for a person',
+  'p50, p95 and p99 latency, cost and quality on a dashboard with alerts',
+  'Evaluation set re-run on every prompt, model or article change'
+];
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem('aiguide-checks') || '{}'); } catch (e) { ticks = {}; }
+const checks = document.getElementById('checks');
+checks.innerHTML = items.map((t, i) => `<label><input type="checkbox" id="chk${i}"${ticks['c' + i] ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('');
+checks.addEventListener('change', e => {
+  ticks['c' + e.target.id.slice(3)] = e.target.checked;
+  try { localStorage.setItem('aiguide-checks', JSON.stringify(ticks)); } catch (err) {}
+});
+}
+</script>
+</body>
+</html>
