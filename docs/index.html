@@ -3,416 +3,633 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent HQ · The self-hosted command center for AI agents</title>
-<meta name="description" content="Build, run and monitor AI agents and agentic workflows on free models, with personal data masked at every step. One container, one command, MIT licensed.">
-<meta property="og:title" content="Agent HQ · The self-hosted command center for AI agents">
+<title>Agent HQ · The privacy-first command center for AI agents</title>
+<meta name="description" content="Build, run and watch AI agents and agentic workflows on free models. Personal data is masked before any model sees it. Self-hosted, one command, MIT licensed.">
+<meta property="og:title" content="Agent HQ · The privacy-first command center for AI agents">
 <meta property="og:description" content="Agentic workflows, a masked RAG chatbot, live run graphs and alerts. Free models, self-hosted, privacy by default.">
-<meta property="og:image" content="assets/screens/overview.png">
+<meta property="og:image" content="https://rahgoel2510.github.io/agent-hq/docs/assets/screens/overview.png">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#070b14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='none' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3' fill='%23a78bfa'/%3E%3C/svg%3E">
+<script>window.__errors=[];addEventListener("error",e=>{__errors.push(String(e.message));document.documentElement.dataset.errors=__errors.join(" | ")});</script>
 <style>
 :root{
-  --bg:#070b14;--bg2:#0c1222;--card:#0f1729;--line:#1e2a44;--text:#e6edf7;--dim:#93a3bf;--faint:#5b6b88;
-  --cyan:#22d3ee;--violet:#a78bfa;--magenta:#f472b6;--green:#34d399;--amber:#fbbf24;
-  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#05070f;--bg2:#0a0f1d;--card:#0d1424;--card2:#111a2e;--line:#1b2640;--line2:#26345a;
+  --text:#eaf0fb;--dim:#97a6c2;--faint:#5d6c8b;
+  --cyan:#22d3ee;--blue:#60a5fa;--violet:#a78bfa;--magenta:#f472b6;--green:#34d399;--amber:#fbbf24;--red:#f87171;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;background:var(--bg)}
 a{color:var(--cyan);text-decoration:none}
-a:hover{text-decoration:underline}
 img{max-width:100%;display:block}
-code,pre{font-family:var(--mono)}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-.glow{position:fixed;inset:-20% -10% auto;height:900px;pointer-events:none;z-index:-1;
-  background:radial-gradient(600px 400px at 20% 10%,rgba(34,211,238,.16),transparent 70%),
-             radial-gradient(500px 380px at 85% 20%,rgba(167,139,250,.16),transparent 70%),
-             radial-gradient(500px 400px at 60% 70%,rgba(244,114,182,.07),transparent 70%)}
-.grid-bg{position:fixed;inset:0;z-index:-2;opacity:.35;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+button{font:inherit;color:inherit}
+::selection{background:rgba(34,211,238,.3)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+h1,h2,h3{letter-spacing:-.025em;margin:0}
+h2{font-size:clamp(32px,4.6vw,56px);line-height:1.04;margin:16px 0 18px;font-weight:800}
+.sub{color:var(--dim);font-size:18px;max-width:640px;margin:0}
+.grad{background:linear-gradient(100deg,var(--cyan) 0%,var(--violet) 45%,var(--magenta) 80%,var(--cyan) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+section{position:relative;padding:130px 0}
+.center{text-align:center}.center .sub{margin:0 auto}
 
-/* nav */
-nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:rgba(7,11,20,.72);border-bottom:1px solid rgba(30,42,68,.6)}
-nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:800;letter-spacing:.04em}
-.brand:hover{text-decoration:none}
-.logo{width:28px;height:28px;border-radius:8px;border:2px solid var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.55);display:grid;place-items:center}
-.logo i{width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--cyan),var(--violet))}
-nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px}
-nav .links a{color:var(--dim)}
-nav .links a:hover{color:var(--text);text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:700;font-size:15px;border:1px solid transparent;transition:transform .15s,box-shadow .15s,background .15s}
-.btn:hover{text-decoration:none;transform:translateY(-1px)}
-.btn-primary{background:var(--cyan);color:#04111a;box-shadow:0 6px 28px rgba(34,211,238,.35)}
-.btn-primary:hover{box-shadow:0 8px 34px rgba(34,211,238,.5)}
-.btn-ghost{border-color:var(--line);color:var(--text);background:rgba(15,23,41,.6)}
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:60;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta))}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(5,7,15,.72);backdrop-filter:blur(14px) saturate(1.4);border-color:rgba(27,38,64,.8)}
+nav .wrap{display:flex;align-items:center;gap:30px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);font-weight:800;letter-spacing:.05em;font-size:15px}
+.logo{width:30px;height:30px;border-radius:9px;border:2px solid var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.55),inset 0 0 10px rgba(34,211,238,.25);display:grid;place-items:center;animation:spin 14s linear infinite}
+.logo i{width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--cyan),var(--violet));animation:spin 14s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav .links{display:flex;gap:26px;margin-left:auto;font-size:14px}
+nav .links a{color:var(--dim);transition:color .2s}
+nav .links a:hover,nav .links a.on{color:var(--text)}
+.btn{position:relative;display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s,border-color .2s,background .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,#5eead4,var(--cyan) 40%,#38bdf8);color:#03121a;box-shadow:0 10px 40px -8px rgba(34,211,238,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary:hover{box-shadow:0 14px 50px -6px rgba(34,211,238,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-ghost{border-color:var(--line2);background:rgba(13,20,36,.6);backdrop-filter:blur(6px)}
 .btn-ghost:hover{border-color:var(--cyan)}
-.btn-sm{padding:8px 14px;font-size:14px}
+.btn-sm{padding:9px 15px;font-size:14px;border-radius:10px}
 
 /* hero */
-.hero{padding:88px 0 40px;text-align:center}
-.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(15,23,41,.7);font-size:13px;color:var(--dim)}
-.pill b{color:var(--green);font-weight:600}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
-h1{font-size:clamp(38px,6vw,68px);line-height:1.05;letter-spacing:-.03em;margin:22px auto 18px;max-width:900px}
-.grad{background:linear-gradient(100deg,var(--cyan),var(--violet) 55%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,2vw,20px);color:var(--dim);max-width:720px;margin:0 auto 34px}
-.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.cmd{margin:26px auto 0;display:inline-flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:10px;border:1px solid var(--line);background:#0a1020;font:14px var(--mono);color:var(--dim)}
-.cmd span{color:var(--text);overflow-wrap:anywhere;text-align:left}
-.cmd{max-width:100%}
-.copy{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:7px;padding:5px 10px;font:12px var(--sans);cursor:pointer}
-.copy:hover{color:var(--text);border-color:var(--cyan)}
-.shot{margin:64px auto 0;max-width:1080px;border-radius:16px;padding:8px;background:linear-gradient(140deg,rgba(34,211,238,.5),rgba(167,139,250,.35) 50%,rgba(244,114,182,.3));box-shadow:0 30px 120px rgba(34,211,238,.18),0 10px 40px rgba(0,0,0,.6)}
-.shot img{border-radius:10px}
-.strip{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:44px 0 0;color:var(--faint);font-size:14px}
-.strip b{color:var(--dim);font-weight:600}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:240px;background:linear-gradient(transparent,var(--bg));z-index:1;pointer-events:none}
+.aurora{position:absolute;inset:-30%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55;
+  background:radial-gradient(35% 30% at 25% 30%,rgba(34,211,238,.35),transparent 70%),radial-gradient(30% 30% at 75% 25%,rgba(167,139,250,.35),transparent 70%),radial-gradient(30% 25% at 60% 75%,rgba(244,114,182,.18),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.06)}}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;width:100%}
+.pill{display:inline-flex;gap:9px;align-items:center;padding:7px 15px 7px 9px;border-radius:99px;border:1px solid var(--line2);background:rgba(13,20,36,.7);backdrop-filter:blur(8px);font-size:13px;color:var(--dim)}
+.pill .new{background:rgba(52,211,153,.14);color:var(--green);border-radius:99px;padding:2px 9px;font-weight:700;font-size:11.5px;letter-spacing:.04em}
+.hero h1{font-size:clamp(44px,6.4vw,84px);line-height:.98;font-weight:850;margin:24px 0 24px}
+.rot{display:grid;white-space:nowrap;padding-bottom:.08em}
+.rot span{grid-area:1/1;opacity:0;transform:translateY(40%);filter:blur(8px);transition:all .7s var(--ease)}
+.rot span.on{opacity:1;transform:none;filter:none}
+.rot span.out{opacity:0;transform:translateY(-40%);filter:blur(8px)}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--dim);max-width:560px;margin:0 0 34px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap}
+.trust{display:flex;gap:26px;flex-wrap:wrap;margin-top:38px;color:var(--faint);font-size:13.5px}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust b{color:var(--dim);font-weight:600}
+.tick{width:16px;height:16px;border-radius:50%;background:rgba(52,211,153,.15);display:grid;place-items:center}
+.tick::after{content:"";width:4px;height:7px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 
-/* sections */
-section{padding:96px 0}
-.eyebrow{font:600 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
-h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;line-height:1.15;margin:12px 0 14px}
-.sub{color:var(--dim);max-width:680px;font-size:17px;margin:0}
-.center{text-align:center}.center .sub{margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
-.card{background:linear-gradient(180deg,rgba(15,23,41,.95),rgba(12,18,34,.95));border:1px solid var(--line);border-radius:16px;padding:26px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
-.card:hover{border-color:rgba(34,211,238,.45);transform:translateY(-3px)}
-.card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--c,var(--cyan)),transparent);opacity:.8}
-.ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--cyan)) 14%,transparent);color:var(--c,var(--cyan));margin-bottom:16px}
-.ico svg{width:22px;height:22px}
-.card h3{margin:0 0 8px;font-size:18px}
-.card p{margin:0;color:var(--dim);font-size:15px}
-.card ul{margin:12px 0 0;padding-left:18px;color:var(--dim);font-size:14px}
-.card li{margin:4px 0}
+/* live run card */
+.run{position:relative;border-radius:20px;padding:1px;background:linear-gradient(140deg,rgba(34,211,238,.6),rgba(167,139,250,.25) 40%,rgba(244,114,182,.45));box-shadow:0 40px 120px -20px rgba(34,211,238,.25),0 20px 60px rgba(0,0,0,.6);transform:perspective(1400px) rotateY(-7deg) rotateX(3deg);transition:transform .6s var(--ease)}
+.run:hover{transform:perspective(1400px) rotateY(0) rotateX(0)}
+.run-in{border-radius:19px;background:linear-gradient(180deg,rgba(13,20,36,.97),rgba(8,12,24,.97));overflow:hidden}
+.run-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--faint)}
+.run-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.run-bar i:nth-child(1){background:#ff5f57}.run-bar i:nth-child(2){background:#febc2e}.run-bar i:nth-child(3){background:#28c840}
+.run-bar .st{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--dim)}
+.run-bar .st b{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.run-bar .st.ok b{background:var(--green);box-shadow:0 0 10px var(--green)}
+.run-body{padding:18px 18px 16px;font:13px/1.65 var(--mono)}
+.lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;display:flex;justify-content:space-between}
+.lbl em{font-style:normal;color:var(--magenta);letter-spacing:.04em;text-transform:none;opacity:0;transition:opacity .4s}
+.lbl em.on{opacity:1}
+.input{position:relative;min-height:66px;padding:11px 13px;border-radius:11px;background:#070b16;border:1px solid var(--line);color:var(--text);overflow:hidden}
+.input .scan{position:absolute;top:0;bottom:0;width:70px;left:-80px;background:linear-gradient(90deg,transparent,rgba(244,114,182,.35),transparent);pointer-events:none}
+.input .scan.go{animation:scan 1.1s var(--ease) forwards}
+@keyframes scan{to{left:105%}}
+.caret{display:inline-block;width:7px;height:14px;background:var(--cyan);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pii{border-radius:4px;transition:background .4s,color .4s,box-shadow .4s}
+.pii.hit{background:rgba(251,191,36,.16);color:var(--amber);box-shadow:0 0 0 1px rgba(251,191,36,.4)}
+.pii.ph{background:rgba(244,114,182,.13);color:var(--magenta);box-shadow:0 0 0 1px rgba(244,114,182,.35)}
+.pii.back{background:rgba(52,211,153,.12);color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.35)}
+.mini{margin:14px 0;height:150px}
+.mini svg{width:100%;height:100%;overflow:visible}
+.mn rect{fill:#0b1222;stroke:var(--line2);stroke-width:1.2;transition:all .4s}
+.mn text{fill:var(--dim);font:11.5px var(--sans);transition:fill .4s}
+.mn.run rect{stroke:var(--cyan);fill:rgba(34,211,238,.1);filter:drop-shadow(0 0 8px rgba(34,211,238,.6))}
+.mn.ok rect{stroke:var(--green);fill:rgba(52,211,153,.08)}
+.mn.ok text,.mn.run text{fill:var(--text)}
+.mn.skip{opacity:.3}
+.me{fill:none;stroke:var(--line2);stroke-width:1.4;transition:stroke .4s,opacity .4s}
+.me.on{stroke:var(--cyan);stroke-dasharray:5 5;animation:flow .6s linear infinite}
+.me.skip{opacity:.25}
+@keyframes flow{to{stroke-dashoffset:-10}}
+.chip{font:10.5px var(--mono);fill:var(--violet);opacity:0;transition:opacity .4s}
+.chip.on{opacity:1}
+.output{min-height:48px;padding:10px 13px;border-radius:11px;background:#070b16;border:1px solid var(--line);color:var(--text)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font:12px var(--sans);color:var(--dim)}
+.toggle .who{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.toggle .who span{padding:4px 10px;transition:all .3s}
+.toggle .who span.on{background:var(--card2);color:var(--text)}
 
-/* privacy demo */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.demo{background:#0a1020;border:1px solid var(--line);border-radius:16px;overflow:hidden;font:14px/1.7 var(--mono)}
-.demo .bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--faint);font-size:12px}
-.demo .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.demo .body{padding:20px}
-.row{display:flex;gap:12px;margin-bottom:14px}
-.tag{flex:none;font-size:11px;padding:2px 8px;border-radius:6px;height:fit-content;margin-top:3px}
-.t-in{background:rgba(251,191,36,.12);color:var(--amber)}
-.t-out{background:rgba(52,211,153,.12);color:var(--green)}
-.t-llm{background:rgba(167,139,250,.14);color:var(--violet)}
-.pii{color:var(--amber);transition:all .5s}
-.masked .pii{color:var(--magenta)}
-.ph{display:none;color:var(--magenta)}
-.masked .ph{display:inline}.masked .raw{display:none}
-.toggle{margin-top:16px;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:14px}
-.sw{width:44px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;border:none;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
-.sw[aria-checked=true]{background:var(--magenta)}.sw[aria-checked=true]::after{left:23px}
-.checks{list-style:none;padding:0;margin:24px 0 0}
-.checks li{padding-left:30px;position:relative;margin:12px 0;color:var(--dim)}
-.checks li b{color:var(--text)}
-.checks li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:6px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.5)}
-.checks li::after{content:"";position:absolute;left:6px;top:8px;width:5px;height:9px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg)}
-
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px;counter-reset:s}
-.step{border:1px solid var(--line);border-radius:16px;padding:24px;background:rgba(15,23,41,.6);position:relative}
-.step::before{counter-increment:s;content:"0" counter(s);font:700 13px var(--mono);color:var(--cyan);letter-spacing:.1em}
-.step h3{margin:10px 0 8px;font-size:17px}
-.step p{margin:0;color:var(--dim);font-size:14px}
-
-/* code */
-pre.code{background:#0a1020;border:1px solid var(--line);border-radius:16px;padding:22px 24px;overflow:auto;font-size:13.5px;line-height:1.7;margin:0;color:#c9d4e8}
-.k{color:var(--violet)}.s{color:var(--green)}.c{color:var(--faint)}.v{color:var(--cyan)}
-
-/* gallery */
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px}
-figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .2s,border-color .2s}
-figure:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.45)}
-figcaption{padding:14px 18px;font-size:14px;color:var(--dim)}
-figcaption b{color:var(--text);display:block;font-size:15px;margin-bottom:2px}
+/* marquee */
+.marquee{border-block:1px solid var(--line);background:rgba(10,15,29,.6);overflow:hidden;padding:18px 0;position:relative;z-index:2}
+.track{display:flex;gap:56px;width:max-content;animation:marq 40s linear infinite;font:600 14px var(--mono);color:var(--faint);letter-spacing:.06em}
+.track span{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.track span::before{content:"◆";color:var(--cyan);font-size:9px}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
-.stat{border:1px solid var(--line);border-radius:14px;padding:22px;background:rgba(15,23,41,.6)}
-.stat b{display:block;font:800 30px var(--mono);background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{color:var(--dim);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:60px}
+.stat{background:var(--bg2);padding:30px 28px}
+.stat b{display:block;font:800 44px/1 var(--sans);letter-spacing:-.03em;margin-bottom:10px}
+.stat span{color:var(--dim);font-size:14.5px}
 
-/* tabs */
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tab{border:1px solid var(--line);background:transparent;color:var(--dim);padding:7px 14px;border-radius:8px;cursor:pointer;font:600 13px var(--sans)}
-.tab[aria-selected=true]{background:var(--card);color:var(--text);border-color:var(--cyan)}
-.panel[hidden]{display:none}
+/* scrolly privacy */
+.story{display:grid;grid-template-columns:1.1fr .9fr;gap:70px}
+.stage{position:sticky;top:110px;height:min(560px,calc(100vh - 150px));border-radius:24px;border:1px solid var(--line);background:radial-gradient(80% 60% at 50% 0%,rgba(34,211,238,.08),transparent),linear-gradient(180deg,var(--card),var(--bg2));overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:30px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:34px}
+.rail::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:2px;background:var(--line2)}
+.rail .fill{position:absolute;left:10%;top:27px;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .8s var(--ease);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.st-node{position:relative;text-align:center;font-size:12.5px;color:var(--faint);transition:color .4s}
+.st-node .orb{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;border:1px solid var(--line2);background:var(--bg2);display:grid;place-items:center;transition:all .5s var(--ease)}
+.st-node .orb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.st-node.on{color:var(--text)}
+.st-node.on .orb{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.1);box-shadow:0 0 0 6px rgba(34,211,238,.06),0 0 30px rgba(34,211,238,.35);transform:translateY(-4px)}
+.st-node.done .orb{border-color:rgba(52,211,153,.5);color:var(--green)}
+.packet{border-radius:16px;border:1px solid var(--line2);background:#070b16;padding:18px 20px;font:14px/1.7 var(--mono);min-height:150px;position:relative}
+.packet .who{position:absolute;top:-11px;left:16px;padding:2px 10px;border-radius:99px;font:600 11px var(--sans);letter-spacing:.06em;background:var(--card2);border:1px solid var(--line2);color:var(--dim);transition:all .4s}
+.packet .who.model{color:var(--violet);border-color:rgba(167,139,250,.5)}
+.packet .who.user{color:var(--green);border-color:rgba(52,211,153,.5)}
+.packet .txt{transition:opacity .3s}
+.legend{display:flex;gap:18px;margin-top:18px;font-size:12.5px;color:var(--faint);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.steps-text .step{min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s}
+.steps-text .step.on{opacity:1}
+.steps-text .num{font:700 13px var(--mono);color:var(--cyan);letter-spacing:.14em}
+.steps-text h3{font-size:clamp(26px,3vw,36px);margin:12px 0 14px;line-height:1.12}
+.steps-text p{color:var(--dim);font-size:17px;margin:0}
 
-/* faq */
-details{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:12px;background:rgba(15,23,41,.6)}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::after{content:"+";color:var(--cyan);font-size:20px;line-height:1}
-details[open] summary::after{content:"−"}
-details p{color:var(--dim);margin:12px 0 0}
+/* playground */
+.play{margin-top:56px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--bg2));overflow:hidden;box-shadow:0 40px 120px -40px rgba(167,139,250,.35)}
+.play-tabs{display:flex;gap:4px;padding:12px;border-bottom:1px solid var(--line);overflow-x:auto;background:rgba(5,7,15,.5)}
+.ptab{flex:none;border:1px solid transparent;background:none;color:var(--dim);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;transition:all .25s}
+.ptab:hover{color:var(--text)}
+.ptab[aria-selected=true]{background:var(--card2);border-color:var(--line2);color:var(--text);box-shadow:inset 0 -2px 0 var(--cyan)}
+.ptab i{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(167,139,250,.14);color:var(--violet)}
+.play-body{display:grid;grid-template-columns:.92fr 1.08fr;min-height:470px}
+.yaml{border-right:1px solid var(--line);padding:18px 0;font:13px/1.85 var(--mono);overflow:auto;background:#070b16}
+.yl{display:flex;padding-right:16px;transition:background .3s;border-left:2px solid transparent}
+.yl .n{width:44px;text-align:right;padding-right:14px;color:#3a4766;user-select:none;flex:none}
+.yl .c{white-space:pre;color:#c3cde2}
+.yl.hl{background:rgba(34,211,238,.08);border-left-color:var(--cyan)}
+.yl.hl .n{color:var(--cyan)}
+.yk{color:var(--violet)}.ys{color:var(--green)}.yv{color:var(--amber)}.yc{color:var(--faint)}
+.graph-side{display:flex;flex-direction:column}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.controls .lab{font-size:12.5px;color:var(--faint);margin-right:2px}
+.scen{border:1px solid var(--line2);background:transparent;color:var(--dim);border-radius:99px;padding:6px 13px;font-size:13px;cursor:pointer;transition:all .2s}
+.scen[aria-pressed=true]{border-color:var(--magenta);color:var(--text);background:rgba(244,114,182,.1)}
+.controls .btn{margin-left:auto}
+.graph{flex:1;padding:12px 10px;min-height:300px}
+.graph svg{width:100%;height:100%}
+.gn rect{fill:#0b1222;stroke:var(--line2);stroke-width:1.3;transition:all .35s}
+.gn .t1{fill:var(--text);font:600 13px var(--sans)}
+.gn .t2{fill:var(--faint);font:11px var(--mono)}
+.gn .ring{fill:none;stroke:var(--cyan);stroke-width:2;opacity:0}
+.gn.run rect{stroke:var(--cyan);fill:rgba(34,211,238,.1)}
+.gn.run .ring{opacity:1;animation:ring 1.2s ease-out infinite}
+@keyframes ring{from{opacity:.9;stroke-width:2}to{opacity:0;stroke-width:12}}
+.gn.ok rect{stroke:var(--green);fill:rgba(52,211,153,.07)}
+.gn.fail rect{stroke:var(--red);fill:rgba(248,113,113,.08)}
+.gn.skip{opacity:.28}
+.gn .badge{font:600 10.5px var(--mono);opacity:0;transition:opacity .3s}
+.gn.ok .badge.okb,.gn.fail .badge.failb,.gn.skip .badge.skipb{opacity:1}
+.ge{fill:none;stroke:var(--line2);stroke-width:1.5;transition:stroke .35s,opacity .35s}
+.ge.on{stroke:var(--cyan);stroke-dasharray:6 6;animation:flow .5s linear infinite}
+.ge.done{stroke:rgba(52,211,153,.6)}
+.ge.skip{opacity:.2}
+.ge.dash{stroke-dasharray:4 5}
+.gl{font:10.5px var(--mono);fill:var(--faint);transition:fill .3s}
+.gl.on{fill:var(--cyan)}
+.console{border-top:1px solid var(--line);background:#05080f;font:12.5px/1.75 var(--mono);height:150px;overflow:auto;padding:12px 18px}
+.console div{white-space:pre-wrap;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.console .tm{color:#3a4766}.console .i{color:var(--cyan)}.console .w{color:var(--amber)}.console .o{color:var(--green)}.console .m{color:var(--magenta)}.console .r{color:var(--violet);font-style:italic}
 
-/* cta + footer */
-.final{text-align:center;border:1px solid var(--line);border-radius:22px;padding:64px 24px;background:radial-gradient(600px 260px at 50% 0%,rgba(34,211,238,.14),transparent),var(--bg2)}
-footer{border-top:1px solid var(--line);padding:36px 0;color:var(--faint);font-size:14px}
+/* rag */
+.rag{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.space{position:relative;aspect-ratio:1.15;border-radius:24px;border:1px solid var(--line);background:radial-gradient(70% 60% at 50% 40%,rgba(167,139,250,.08),transparent),var(--bg2);overflow:hidden}
+.space svg{width:100%;height:100%}
+.dot{transition:all .9s var(--ease)}
+.qline{stroke:var(--cyan);stroke-width:1.3;stroke-dasharray:4 4;opacity:0;transition:opacity .5s}
+.qline.on{opacity:.9}
+.space .hud{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--faint)}
+.pipe{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:10px}
+.pipe li{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(13,20,36,.6);opacity:.35;transform:translateX(-10px);transition:all .6s var(--ease)}
+.pipe li.on{opacity:1;transform:none;border-color:var(--line2)}
+.pipe .ix{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 12px var(--mono);background:rgba(34,211,238,.1);color:var(--cyan)}
+.pipe b{font-size:15px}.pipe small{display:block;color:var(--dim);font-size:13.5px}
+.pipe .ct{font:700 15px var(--mono);color:var(--text)}
+
+/* benchmark */
+.bench{margin-top:50px;border-radius:24px;border:1px solid var(--line);background:var(--bg2);padding:30px 32px}
+.bar{display:grid;grid-template-columns:200px 1fr 70px;gap:16px;align-items:center;margin:14px 0}
+.bar .nm{font-size:14px;color:var(--dim)}
+.bar .nm b{color:var(--text);font-weight:600}
+.bar .tr{height:14px;border-radius:99px;background:#0b1222;overflow:hidden;border:1px solid var(--line)}
+.bar .fl{height:100%;width:0;border-radius:99px;transition:width 1.4s var(--ease)}
+.bar .vl{font:700 15px var(--mono);text-align:right}
+.bar.win .nm b{color:var(--cyan)}
+.bench-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:13.5px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:60px}
+.tile{position:relative;grid-column:span 2;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--bg2));padding:28px;overflow:hidden;isolation:isolate;transition:border-color .3s,transform .3s var(--ease)}
+.tile.w3{grid-column:span 3}.tile.w4{grid-column:span 4}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(34,211,238,.12),transparent 45%)}
+.tile:hover{border-color:var(--line2);transform:translateY(-3px)}
+.tile:hover::before{opacity:1}
+.tile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px;color:var(--c,var(--cyan));background:color-mix(in srgb,var(--c,var(--cyan)) 13%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--cyan)) 30%,transparent)}
+.tile .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tile h3{font-size:20px;margin-bottom:8px}
+.tile p{color:var(--dim);margin:0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.tags span{font:12px var(--mono);padding:4px 9px;border-radius:7px;border:1px solid var(--line2);color:var(--dim)}
+.spark{margin-top:18px;height:54px}
+.spark path{fill:none;stroke:var(--green);stroke-width:2;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 2s var(--ease)}
+.in .spark path{stroke-dashoffset:0}
+
+/* screens */
+.viewer{margin-top:56px;perspective:1800px}
+.vtabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.vtab{border:1px solid var(--line2);background:rgba(13,20,36,.6);color:var(--dim);border-radius:99px;padding:8px 16px;cursor:pointer;font-size:14px;font-weight:600;transition:all .25s}
+.vtab[aria-selected=true]{color:#03121a;background:var(--cyan);border-color:var(--cyan)}
+.frame{position:relative;max-width:1060px;margin:0 auto;border-radius:18px;padding:1px;background:linear-gradient(140deg,rgba(34,211,238,.55),rgba(167,139,250,.3),rgba(244,114,182,.4));box-shadow:0 50px 140px -30px rgba(34,211,238,.3);transform:rotateX(var(--tilt,18deg)) scale(var(--sc,.94));transform-origin:50% 0;transition:transform .15s linear}
+.frame .fi{border-radius:17px;overflow:hidden;background:#000;aspect-ratio:1440/900;position:relative}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity .6s,transform .8s var(--ease)}
+.frame img.on{opacity:1;transform:none}
+.vcap{text-align:center;color:var(--dim);margin-top:24px;min-height:26px}
+
+/* install */
+.install{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.term{border-radius:18px;border:1px solid var(--line2);background:#04060c;overflow:hidden;box-shadow:0 40px 100px -30px rgba(34,211,238,.25)}
+.term .run-bar{background:var(--bg2)}
+.term pre{margin:0;padding:20px 22px;font:13.5px/1.8 var(--mono);color:#c3cde2;min-height:330px;white-space:pre-wrap}
+.ok{color:var(--green)}.cy{color:var(--cyan)}.fa{color:var(--faint)}.ma{color:var(--magenta)}
+.ostabs{display:flex;gap:6px;margin-left:auto}
+.ostab{border:1px solid var(--line2);background:transparent;color:var(--dim);border-radius:7px;padding:3px 10px;font:12px var(--sans);cursor:pointer}
+.ostab[aria-selected=true]{background:var(--card2);color:var(--text);border-color:var(--cyan)}
+
+/* faq + cta */
+.faq{max-width:840px;margin:56px auto 0}
+details{border-bottom:1px solid var(--line);padding:22px 4px}
+summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border:solid var(--cyan);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s}
+details[open] summary::after{transform:rotate(225deg)}
+details p{color:var(--dim);margin:14px 0 0;max-width:720px}
+.final{position:relative;text-align:center;border-radius:32px;padding:100px 28px;overflow:hidden;border:1px solid var(--line2);background:var(--bg2)}
+.final::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,rgba(34,211,238,.25),transparent 30%,rgba(167,139,250,.25),transparent 60%,rgba(244,114,182,.2),transparent);animation:spin 18s linear infinite;z-index:0}
+.final::after{content:"";position:absolute;inset:1px;border-radius:31px;background:radial-gradient(60% 80% at 50% 0%,rgba(34,211,238,.12),transparent),var(--bg2);z-index:0}
+.final>*{position:relative;z-index:1}
+footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--faint);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer a{color:var(--dim)}
+footer a{color:var(--dim)}footer a:hover{color:var(--text)}
 
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.dot{animation:none}html{scroll-behavior:auto}}
-@media (max-width:900px){
-  nav .links{display:none}
-  .cards,.steps,.stats{grid-template-columns:1fr 1fr}
-  .split,.gallery{grid-template-columns:1fr}
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+.words .w{display:inline-block;opacity:0;transform:translateY(60%);filter:blur(6px);transition:all .8s var(--ease)}
+.words.in .w{opacity:1;transform:none;filter:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.words .w{opacity:1;transform:none;filter:none}
+  .frame{transform:none}
 }
-@media (max-width:560px){h1{font-size:34px}.cmd{font-size:12px}.strip{gap:14px}.btn{padding:10px 16px}.cards,.steps,.stats{grid-template-columns:1fr}section{padding:72px 0}.hero{padding-top:56px}}
+@media (max-width:1000px){
+  nav .links{display:none}
+  .hero .wrap,.story,.rag,.install{grid-template-columns:1fr}
+  .run{transform:none}
+  .stage{position:relative;top:0;height:auto}
+  .steps-text .step{min-height:auto;padding:26px 0;opacity:1}
+  .play-body{grid-template-columns:1fr}
+  .yaml{border-right:none;border-bottom:1px solid var(--line);max-height:300px}
+  .stats{grid-template-columns:1fr 1fr}
+  .tile,.tile.w3,.tile.w4{grid-column:span 6}
+  .bar{grid-template-columns:130px 1fr 56px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  section{padding:90px 0}
+  .rail .lblx{display:none}
+  .st-node .orb{width:44px;height:44px}
+  .rail::before,.rail .fill{top:21px}
+  .trust{gap:14px}
+  .stat b{font-size:34px}
+}
 </style>
 </head>
 <body>
-<div class="grid-bg"></div><div class="glow"></div>
+<div id="progress"></div>
 
-<nav>
+<nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><span class="logo"><i></i></span>AGENT HQ</a>
     <div class="links">
-      <a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#workflows">Workflows</a>
-      <a href="#rag">Knowledge</a><a href="#deploy">Deploy</a><a href="#faq">FAQ</a>
+      <a href="#privacy">Privacy</a><a href="#playground">Playground</a><a href="#knowledge">Knowledge</a>
+      <a href="#features">Features</a><a href="#tour">Tour</a><a href="#deploy">Deploy</a>
     </div>
     <a class="btn btn-ghost btn-sm" href="https://github.com/rahgoel2510/agent-hq">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      GitHub
+      Star on GitHub
     </a>
   </div>
 </nav>
 
-<header class="hero wrap" id="top">
-  <span class="pill"><span class="dot"></span><b>Open source</b> · MIT · runs on free models</span>
-  <h1>The command center for <span class="grad">AI agents you can trust</span></h1>
-  <p class="lead">Build agentic workflows with reasoning, branches and loops. Chat with your documents through a masked RAG pipeline. Watch every run live. Personal data is masked before any model sees it.</p>
-  <div class="ctas">
-    <a class="btn btn-primary" href="#deploy">Get started in one command →</a>
-    <a class="btn btn-ghost" href="https://github.com/rahgoel2510/agent-hq">View on GitHub</a>
-  </div>
-  <div class="cmd"><span>git clone https://github.com/rahgoel2510/agent-hq.git</span><button class="copy" data-copy="git clone https://github.com/rahgoel2510/agent-hq.git">Copy</button></div>
-  <div class="shot reveal"><img src="assets/screens/overview.png" alt="Agent HQ overview dashboard showing runs, success rate, tokens and agents" width="1440" height="900"></div>
-  <div class="strip">
-    <span><b>Self-hosted</b> · one container</span><span><b>Free models</b> · OpenRouter + Ollama</span>
-    <span><b>Masked</b> · at every step</span><span><b>HTTPS</b> · hub.goelagents.in</span>
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="aurora"></div>
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="pill rv"><span class="new">NEW</span> Masked RAG chatbot · 96.7% Recall@1 on free models</span>
+      <h1 class="rv d1">The command center for AI agents that
+        <span class="rot" id="rot"><span class="grad on">leak nothing</span><span class="grad">think in steps</span><span class="grad">run for free</span><span class="grad">you can audit</span></span></h1>
+      <p class="lead rv d2">Design agentic workflows with reasoning, branches and self-correcting loops. Chat with your documents. Watch every step live. Names, emails, phones and secrets are masked before any model sees them.</p>
+      <div class="ctas rv d3">
+        <a class="btn btn-primary" href="#deploy">Deploy in one command
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#playground">Try the workflow player</a>
+      </div>
+      <div class="trust rv d4">
+        <span><i class="tick"></i><b>Self-hosted</b>&nbsp;one container</span>
+        <span><i class="tick"></i><b>$0</b>&nbsp;model cost</span>
+        <span><i class="tick"></i><b>MIT</b>&nbsp;open source</span>
+      </div>
+    </div>
+
+    <div class="run rv d2" aria-label="Animated example of a masked agent run">
+      <div class="run-in">
+        <div class="run-bar"><i></i><i></i><i></i>&nbsp; support-triage · run <span id="runno">#26</span>
+          <span class="st" id="runst"><b></b><span id="runstt">running</span></span></div>
+        <div class="run-body">
+          <div class="lbl">Input <em id="maskcount">3 values masked</em></div>
+          <div class="input"><span id="intext"></span><span class="caret" id="caret"></span><div class="scan" id="scan"></div></div>
+          <div class="mini">
+            <svg viewBox="0 0 420 150" aria-hidden="true">
+              <path class="me" id="me-r" d="M118 75 C160 75 160 22 200 22"/>
+              <path class="me" id="me-t" d="M118 75 C160 75 160 75 200 75"/>
+              <path class="me" id="me-g" d="M118 75 C160 75 160 128 200 128"/>
+              <path class="me" id="me-x" d="M318 22 C340 22 340 75 352 75"/><path class="me" id="me-y" d="M318 75 L352 75"/><path class="me" id="me-z" d="M318 128 C340 128 340 75 352 75"/>
+              <g class="mn" id="mn-tri"><rect x="8" y="57" width="110" height="36" rx="10"/><text x="63" y="79" text-anchor="middle">Triage · json</text></g>
+              <text class="chip" id="chip" x="8" y="112">{"category":"refund"}</text>
+              <g class="mn" id="mn-r"><rect x="200" y="4" width="118" height="36" rx="10"/><text x="259" y="26" text-anchor="middle">Refund reply</text></g>
+              <g class="mn" id="mn-t"><rect x="200" y="57" width="118" height="36" rx="10"/><text x="259" y="79" text-anchor="middle">Technical help</text></g>
+              <g class="mn" id="mn-g"><rect x="200" y="110" width="118" height="36" rx="10"/><text x="259" y="132" text-anchor="middle">General reply</text></g>
+              <g class="mn" id="mn-o"><rect x="352" y="57" width="62" height="36" rx="10"/><text x="383" y="79" text-anchor="middle">Reply</text></g>
+            </svg>
+          </div>
+          <div class="lbl">Output</div>
+          <div class="output" id="outtext"></div>
+          <div class="toggle">Showing <span class="who"><span id="w-model" class="on">what the model sees</span><span id="w-user">what the user sees</span></span></div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
-<section id="features">
+<div class="marquee" aria-hidden="true"><div class="track" id="track">
+  <span>Agentic workflows</span><span>Reasoning steps</span><span>Branches &amp; loops</span><span>Presidio PII masking</span><span>Pseudonymised placeholders</span><span>MCP tools</span><span>RAG with citations</span><span>4-layer dedupe</span><span>Semantic cache</span><span>Agent memory</span><span>Live job graphs</span><span>Prometheus &amp; Grafana</span><span>HTTPS gateway</span><span>OpenRouter free models</span><span>Local Ollama</span>
+</div></div>
+
+<!-- STATS -->
+<section style="padding:110px 0 40px">
   <div class="wrap">
-    <div class="center reveal">
-      <div class="eyebrow">Everything in one place</div>
-      <h2>From first prompt to production agent</h2>
-      <p class="sub">Agent HQ covers the parts that chat demos skip: repeatable workflows, guardrails, observability and data protection.</p>
+    <div class="center">
+      <span class="eyebrow rv">Built for real work</span>
+      <h2 class="words" data-words>Everything agents need between the prompt and production</h2>
+      <p class="sub rv">Chat demos stop at a text box. Agent HQ adds the workflows, guardrails, observability and data protection that a team can rely on, in a single container.</p>
     </div>
-    <div class="cards">
-      <div class="card reveal" style="--c:var(--cyan)">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></div>
-        <h3>Agentic workflows</h3>
-        <p>YAML in the style of GitHub Actions, or a 5-step wizard. Steps can be agents, single LLM calls or tools.</p>
-        <ul><li>Reasoning levels and JSON output</li><li><code>if:</code> branches and <code>until</code> loops</li><li>Retries, fallbacks, <code>always()</code></li></ul>
+    <div class="stats rv">
+      <div class="stat"><b class="grad" data-count="96.7" data-dec="1" data-suf="%">0</b><span>Recall@1 for the chosen free embedding model</span></div>
+      <div class="stat"><b class="grad" data-count="30" data-suf="+">0</b><span>personal-data types detected and masked</span></div>
+      <div class="stat"><b class="grad" data-count="0" data-pre="$">$0</b><span>model cost on OpenRouter free models or Ollama</span></div>
+      <div class="stat"><b class="grad" data-count="1">0</b><span>command to install, with or without admin rights</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY STORY -->
+<section id="privacy">
+  <div class="wrap">
+    <span class="eyebrow rv">Privacy in motion</span>
+    <h2 class="words" data-words style="max-width:820px">Models see placeholders. People see their data.</h2>
+    <div class="story" style="margin-top:40px">
+      <div class="steps-text">
+        <div class="step on" data-stage="0"><span class="num">01 · INPUT</span><h3>A customer writes in with their details</h3><p>Real requests carry names, emails, phone numbers, order IDs and sometimes card numbers or API keys. None of it needs to reach a model to solve the problem.</p></div>
+        <div class="step" data-stage="1"><span class="num">02 · MASK</span><h3>Detected, tagged and pseudonymised</h3><p>Microsoft Presidio finds people and 30+ ID formats; pattern rules catch secrets, Luhn-valid cards, emails and phones it missed. Each value gets a consistent placeholder, so "Dana" later in the thread is still <code>[PERSON_1]</code>.</p></div>
+        <div class="step" data-stage="2"><span class="num">03 · REASON</span><h3>The model reasons on placeholders</h3><p>Every step of the workflow, including tool results, only ever sees masked text. The agent can still tell two people apart and route the ticket correctly.</p></div>
+        <div class="step" data-stage="3"><span class="num">04 · STORE</span><h3>Logs, caches and memory stay masked</h3><p>Runs, traces, answer caches, embeddings and long-term memory store placeholders only. The mapping lives in memory for the length of the run or session.</p></div>
+        <div class="step" data-stage="4"><span class="num">05 · DELIVER</span><h3>Only the person who typed it sees it back</h3><p>The reply is unmasked at the very last moment, for display to its own user. Nothing else in the system ever holds the real values.</p></div>
       </div>
-      <div class="card reveal" style="--c:var(--magenta)">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>Privacy by default</h3>
-        <p>Microsoft Presidio plus pattern rules mask people, contacts, IDs, cards and secrets before every model call.</p>
-        <ul><li>Consistent <code>[PERSON_1]</code> placeholders</li><li>Masked logs and storage</li><li>Local-only and free-only guards</li></ul>
+      <div>
+        <div class="stage rv" id="stage">
+          <div class="rail">
+            <div class="fill" id="railfill"></div>
+            <div class="st-node on" data-n="0"><div class="orb"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H8l-4 4z"/></svg></div><span class="lblx">Input</span></div>
+            <div class="st-node" data-n="1"><div class="orb"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></div><span class="lblx">Mask</span></div>
+            <div class="st-node" data-n="2"><div class="orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></div><span class="lblx">Model</span></div>
+            <div class="st-node" data-n="3"><div class="orb"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><span class="lblx">Store</span></div>
+            <div class="st-node" data-n="4"><div class="orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><span class="lblx">You</span></div>
+          </div>
+          <div class="packet"><span class="who" id="pwho">raw input</span><div class="txt" id="ptxt"></div></div>
+          <div class="legend"><span><i style="background:var(--amber)"></i>personal data</span><span><i style="background:var(--magenta)"></i>placeholder</span><span><i style="background:var(--green)"></i>restored for the user</span></div>
+        </div>
       </div>
-      <div class="card reveal" style="--c:var(--violet)">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h11a3 3 0 013 3v11H7a3 3 0 01-3-3V5z"/><path d="M8 9h6M8 13h6"/><path d="M18 8h2v12"/></svg></div>
-        <h3>Knowledge chatbot</h3>
-        <p>A RAG pipeline over your documents, with answers that cite their sources and an honest "not found".</p>
-        <ul><li>4-layer deduplication</li><li>96.7% Recall@1 on the eval set</li><li>Answer cache and agent memory</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- PLAYGROUND -->
+<section id="playground" style="background:radial-gradient(60% 50% at 50% 30%,rgba(167,139,250,.07),transparent)">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow rv">Interactive workflow player</span>
+      <h2 class="words" data-words>Watch an agentic workflow think</h2>
+      <p class="sub rv">Real templates from Agent HQ, written in GitHub-Actions-style YAML. Pick a scenario and press run: steps light up, branches are taken or skipped, loops retry until they pass.</p>
+    </div>
+    <div class="play rv" id="play">
+      <div class="play-tabs" role="tablist" id="ptabs"></div>
+      <div class="play-body">
+        <div class="yaml" id="yaml" aria-label="Workflow YAML"></div>
+        <div class="graph-side">
+          <div class="controls"><span class="lab">Scenario</span><span id="scens" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+            <button class="btn btn-primary btn-sm" id="runbtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Run</button></div>
+          <div class="graph"><svg id="gsvg" viewBox="0 0 640 330" role="img" aria-label="Workflow job graph"></svg></div>
+          <div class="console" id="console" aria-live="polite"></div>
+        </div>
       </div>
-      <div class="card reveal" style="--c:var(--green)">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- RAG -->
+<section id="knowledge">
+  <div class="wrap">
+    <div class="rag">
+      <div>
+        <span class="eyebrow rv">Knowledge chatbot</span>
+        <h2 class="words" data-words>A RAG pipeline you can explain to an auditor</h2>
+        <p class="sub rv">Every choice is measured and written down, from chunk size to the embedding model. Ingest a folder and watch it become a searchable, deduplicated, fully masked vector space.</p>
+        <ol class="pipe" id="pipe">
+          <li><span class="ix">01</span><div><b>Normalise and mask</b><small>NFKC, whitespace, per-document placeholders</small></div><span class="ct" data-c="9">0</span></li>
+          <li><span class="ix">02</span><div><b>Chunk by heading</b><small>about 200 tokens, contextual headers</small></div><span class="ct" data-c="39">0</span></li>
+          <li><span class="ix">03</span><div><b>Dedupe in 4 layers</b><small>document hash · chunk hash · MinHash · meaning</small></div><span class="ct" data-c="-1" data-pre="−">0</span></li>
+          <li><span class="ix">04</span><div><b>Embed on a free model</b><small>nemotron-3.5-embed-1b · 2,048 dimensions</small></div><span class="ct" data-c="2048">0</span></li>
+          <li><span class="ix">05</span><div><b>Retrieve, gate, answer</b><small>top 4 by cosine · "not found" below 0.30 · citations</small></div><span class="ct" data-c="4" data-pre="top ">0</span></li>
+        </ol>
+      </div>
+      <div class="space rv" id="space">
+        <svg viewBox="0 0 460 400" id="vsvg" aria-label="Animated vector space with a query and its nearest chunks"></svg>
+        <div class="hud"><span id="hudq">query: "VPN error 691 after a password change"</span><span id="huds">cos 0.61</span></div>
+      </div>
+    </div>
+
+    <div class="bench rv" id="bench">
+      <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline">
+        <h3 style="font-size:22px">Embedding benchmark · Recall@1 on 30 questions</h3>
+        <span style="color:var(--faint);font-size:13.5px">Higher is better · half the questions paraphrased</span>
+      </div>
+      <div class="bar"><span class="nm"><b>BM25</b> keyword</span><span class="tr"><span class="fl" data-w="63.3" style="background:var(--faint)"></span></span><span class="vl">0.633</span></div>
+      <div class="bar"><span class="nm"><b>Hybrid</b> 1B + BM25</span><span class="tr"><span class="fl" data-w="86.7" style="background:var(--blue)"></span></span><span class="vl">0.867</span></div>
+      <div class="bar"><span class="nm"><b>Nemotron 8B</b> free</span><span class="tr"><span class="fl" data-w="96.7" style="background:var(--violet)"></span></span><span class="vl">0.967</span></div>
+      <div class="bar win"><span class="nm"><b>Nemotron 1B</b> chosen</span><span class="tr"><span class="fl" data-w="96.7" style="background:linear-gradient(90deg,var(--cyan),var(--green))"></span></span><span class="vl" style="color:var(--cyan)">0.967</span></div>
+      <div class="bench-foot"><span>1B matches 8B on every ranking metric, indexes <b style="color:var(--text)">4.4× faster</b> with <b style="color:var(--text)">half the index size</b>.</span><a href="https://github.com/rahgoel2510/agent-hq/blob/main/docs/RAG_SOP.md">Full methodology →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding-top:60px">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow rv">Everything in one place</span>
+      <h2 class="words" data-words>From first prompt to production agent</h2>
+    </div>
+    <div class="bento">
+      <div class="tile w4 rv" style="--c:var(--cyan)">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></div>
+        <h3>Agentic workflows as code</h3>
+        <p>A 5-step wizard (Blueprint, Brain, Workflow, Privacy, Launch) or YAML with agent, LLM and tool steps, reasoning levels, JSON output with auto-repair, <code>if:</code> branches, <code>until</code> loops, retries and <code>always()</code> clean-up.</p>
+        <div class="tags"><span>reasoning: high</span><span>format: json</span><span>until</span><span>max-attempts</span><span>continue-on-error</span><span>MCP</span></div>
+      </div>
+      <div class="tile rv d1" style="--c:var(--magenta)">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Guardrails per agent</h3>
+        <p>Masking, deny data collection, zero-data-retention routing, local-only and free-only guards.</p>
+      </div>
+      <div class="tile rv" style="--c:var(--green)">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
         <h3>Live run graphs</h3>
-        <p>See each job light up as it runs, with branch conditions, timings, tokens, reasoning and logs.</p>
-        <ul><li>Cancel, re-run, debug mode</li><li>"Explain this failure"</li><li>Step-level logs</li></ul>
+        <p>Jobs light up as they run, with conditions, timings, tokens, reasoning and logs.</p>
+        <svg class="spark" viewBox="0 0 200 54" preserveAspectRatio="none"><path d="M0 44 L20 40 L40 42 L60 30 L80 34 L100 18 L120 26 L140 12 L160 20 L180 8 L200 14"/></svg>
       </div>
-      <div class="card reveal" style="--c:var(--amber)">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 004 0"/></svg></div>
-        <h3>Monitoring and alerts</h3>
-        <p>An overview of health and KPIs, alert rules, Prometheus metrics and a ready-made Grafana dashboard.</p>
-        <ul><li>Error rate, p95, token burn</li><li>Provider availability</li><li>Model latency and reliability</li></ul>
+      <div class="tile rv d1" style="--c:var(--amber)">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 004 0"/></svg></div>
+        <h3>Alerts and metrics</h3>
+        <p>Error rate, p95 latency, token burn and provider health, with Prometheus and Grafana built in.</p>
       </div>
-      <div class="card reveal" style="--c:#60a5fa">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-        <h3>Enterprise-style deploy</h3>
-        <p>One command sets up Docker, an HTTPS gateway and a trusted certificate, with or without admin rights.</p>
-        <ul><li>Hardened, read-only containers</li><li>Clean URLs, security headers</li><li>Health checks, 24x7 restart</li></ul>
+      <div class="tile rv d2" style="--c:var(--violet)">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Live model picker</h3>
+        <p>The free-model catalogue ranked by measured speed and reliability, with one-click benchmarks.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="privacy" style="background:linear-gradient(180deg,transparent,rgba(12,18,34,.8),transparent)">
-  <div class="wrap split">
-    <div class="reveal">
-      <div class="eyebrow">Privacy layer</div>
-      <h2>Models see placeholders. People see their data.</h2>
-      <p class="sub">Every boundary is masked: the input, each step's prompt and output, tool results, logs, caches and the database. The same person keeps the same placeholder through a whole run, so agents can still reason about who is who.</p>
-      <ul class="checks">
-        <li><b>Detection in depth.</b> Presidio NER finds names and 30+ ID formats; pattern rules catch API keys, tokens, Luhn-valid cards, emails and phones it missed.</li>
-        <li><b>Pseudonymised, not just redacted.</b> <code>[PERSON_1]</code> stays <code>[PERSON_1]</code> in every step, and a first name alone maps to the same person.</li>
-        <li><b>Provider controls.</b> Deny data collection, zero-data-retention routing, local-only agents and a free-only guard.</li>
-      </ul>
-    </div>
-    <div class="demo reveal" id="demo">
-      <div class="bar"><i></i><i></i><i></i>&nbsp; support-triage · run #26</div>
-      <div class="body">
-        <div class="row"><span class="tag t-in">input</span><div>Hi, I'm <span class="pii"><span class="raw">Dana Lee</span><span class="ph">[PERSON_1]</span></span> (<span class="pii"><span class="raw">dana.lee@example.com</span><span class="ph">[EMAIL_ADDRESS_1]</span></span>, <span class="pii"><span class="raw">+44 7700 900123</span><span class="ph">[PHONE_NUMBER_1]</span></span>). My order #48213 arrived broken again.</div></div>
-        <div class="row"><span class="tag t-llm">triage</span><div>{"category": "refund", "urgency": "high"}</div></div>
-        <div class="row"><span class="tag t-out">reply</span><div>Hi <span class="pii"><span class="raw">Dana</span><span class="ph">[PERSON_1]</span></span>, I'm sorry order #48213 arrived damaged again. I've flagged it for a refund…</div></div>
-        <div class="toggle"><button class="sw" id="sw" role="switch" aria-checked="true" aria-label="Show what the model sees"></button><span id="swl">What the model sees</span></div>
+      <div class="tile w3 rv" style="--c:var(--blue)">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h3>Enterprise-style deployment</h3>
+        <p>A Caddy HTTPS gateway with HTTP/3 and security headers at <code>hub.goelagents.in</code>, clean URLs, and hardened read-only containers with health checks and 24x7 restart.</p>
+        <div class="tags"><span>non-root</span><span>read-only fs</span><span>cap_drop ALL</span><span>TLS</span></div>
+      </div>
+      <div class="tile w3 rv d1" style="--c:var(--cyan)">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M9 7H5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-4"/><path d="M14 4h6v6M20 4l-9 9"/></svg></div>
+        <h3>Tools and MCP servers</h3>
+        <p>Sandboxed built-in tools plus any MCP server over HTTP, allow-listed per agent. Tool results pass through the same masking as everything else.</p>
+        <div class="tags"><span>allow-lists</span><span>timeouts</span><span>masked results</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="workflows">
+<!-- TOUR -->
+<section id="tour" style="padding-top:60px">
   <div class="wrap">
-    <div class="center reveal">
-      <div class="eyebrow">How it works</div>
-      <h2>From idea to running agent in four steps</h2>
+    <div class="center">
+      <span class="eyebrow rv">Product tour</span>
+      <h2 class="words" data-words>A cockpit for every agent you run</h2>
     </div>
-    <div class="steps">
-      <div class="step reveal"><h3>Pick a blueprint</h3><p>Start from a working template: reasoner, triage router, self-correcting writer, private document reviewer and more.</p></div>
-      <div class="step reveal"><h3>Give it a brain</h3><p>Choose a free model from the live catalogue, ranked by measured speed and reliability, then add instructions, tools and MCP servers.</p></div>
-      <div class="step reveal"><h3>Shape the workflow</h3><p>Add reasoning, JSON outputs, branches and self-correcting loops in YAML, with snippets and live validation.</p></div>
-      <div class="step reveal"><h3>Launch and watch</h3><p>Preview the masking, run it, and follow every step live in the job graph, then schedule it or call it from the API.</p></div>
-    </div>
-    <div class="split" style="margin-top:56px">
-      <pre class="code reveal"><span class="c"># validated by Agent HQ's own workflow parser</span>
-<span class="k">name</span>: Support triage router
-<span class="k">privacy</span>: { <span class="k">mask</span>: <span class="v">true</span>, <span class="k">pseudonymize</span>: <span class="v">true</span> }
-<span class="k">steps</span>:
-  - <span class="k">id</span>: triage
-    <span class="k">uses</span>: llm
-    <span class="k">with</span>:
-      <span class="k">format</span>: json
-      <span class="k">reasoning</span>: medium
-      <span class="k">prompt</span>: <span class="s">Classify ${{ input }} as refund, technical or general</span>
-  - <span class="k">id</span>: refund
-    <span class="k">if</span>: <span class="s">${{ steps.triage.json.category == 'refund' }}</span>
-    <span class="k">uses</span>: agent
-    <span class="k">with</span>: { <span class="k">prompt</span>: <span class="s">Draft a refund reply</span> }
-  - <span class="k">id</span>: review
-    <span class="k">uses</span>: llm
-    <span class="k">until</span>: <span class="s">${{ steps.review.json.score >= 8 }}</span>
-    <span class="k">max-attempts</span>: <span class="v">3</span>
-    <span class="k">with</span>: { <span class="k">format</span>: json, <span class="k">prompt</span>: <span class="s">"Score and improve: ${{ steps.refund.output }}"</span> }
-  - <span class="k">id</span>: escalate
-    <span class="k">if</span>: <span class="s">failure()</span>
-    <span class="k">uses</span>: agent
-    <span class="k">with</span>: { <span class="k">prompt</span>: <span class="s">Write a hand-off note for a human</span> }</pre>
-      <figure class="reveal"><img src="assets/screens/run-graph.png" alt="Run graph with branches, conditions and timings" loading="lazy" width="1440" height="900"><figcaption><b>Every run as a graph</b>Branch conditions, skipped paths, timings and tokens. Notice the masked title.</figcaption></figure>
+    <div class="viewer">
+      <div class="vtabs" role="tablist" id="vtabs">
+        <button class="vtab" role="tab" aria-selected="true" data-i="0">Overview</button>
+        <button class="vtab" role="tab" aria-selected="false" data-i="1">Run graph</button>
+        <button class="vtab" role="tab" aria-selected="false" data-i="2">Agent workspace</button>
+        <button class="vtab" role="tab" aria-selected="false" data-i="3">Knowledge (RAG)</button>
+      </div>
+      <div class="frame" id="frame"><div class="fi">
+        <img class="on" src="assets/screens/overview.png" alt="Overview dashboard with KPIs, runs per hour, agents and providers" width="1440" height="900">
+        <img src="assets/screens/run-graph.png" alt="Run detail with a branching job graph and a masked title" loading="lazy" width="1440" height="900">
+        <img src="assets/screens/workflow.png" alt="Agent workspace with workflow graph, YAML editor and run panel" loading="lazy" width="1440" height="900">
+        <img src="assets/screens/knowledge.png" alt="Knowledge page with masked chat and ingestion statistics" loading="lazy" width="1440" height="900">
+      </div></div>
+      <p class="vcap" id="vcap">Health, 24-hour KPIs, runs per hour, every agent and both providers at a glance.</p>
     </div>
   </div>
 </section>
 
-<section id="rag" style="background:linear-gradient(180deg,transparent,rgba(12,18,34,.8),transparent)">
-  <div class="wrap split">
-    <figure class="reveal"><img src="assets/screens/knowledge.png" alt="Knowledge page with chat, documents, chunks and ingestion stats" loading="lazy" width="1440" height="900"><figcaption><b>Knowledge (RAG)</b>Ingest a folder, see what was deduplicated and masked, then chat with citations.</figcaption></figure>
-    <div class="reveal">
-      <div class="eyebrow">Knowledge chatbot</div>
-      <h2>A RAG pipeline you can explain to an auditor</h2>
-      <p class="sub">Each design choice is measured and documented, from chunk size to the embedding model, in a full SOP that ships with the code.</p>
-      <ul class="checks">
-        <li><b>Ingest:</b> normalise, mask, chunk by heading, then dedupe by document hash, chunk hash, MinHash and meaning.</li>
-        <li><b>Retrieve:</b> dense vector search, picked because the benchmark showed it beating hybrid BM25 fusion, with keyword search as a fallback and a relevance gate that answers "not found" without a model call.</li>
-        <li><b>Remember:</b> answer and embedding caches, a rolling conversation summary and deduplicated long-term memory, all masked.</li>
-        <li><b>Answer:</b> grounded prompts with numbered citations, on free OpenRouter or local Ollama models.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="center reveal">
-      <div class="eyebrow">Built to run</div>
-      <h2>Small footprint, serious defaults</h2>
-    </div>
-    <div class="stats">
-      <div class="stat reveal"><b>1</b><span>command to install, on Windows, macOS or Linux</span></div>
-      <div class="stat reveal"><b>$0</b><span>model cost on OpenRouter free models or local Ollama</span></div>
-      <div class="stat reveal"><b>768 MB</b><span>memory cap for the app, Presidio included</span></div>
-      <div class="stat reveal"><b>100%</b><span>Recall@3 for the chosen free embedding model in our benchmark</span></div>
-    </div>
-    <div class="gallery">
-      <figure class="reveal"><img src="assets/screens/workflow.png" alt="Agent page with workflow graph, YAML editor and run panel" loading="lazy" width="1440" height="900"><figcaption><b>Agent workspace</b>Workflow graph, YAML editor with templates and snippets, live metrics and a run panel.</figcaption></figure>
-      <figure class="reveal"><img src="assets/screens/overview.png" alt="Overview dashboard" loading="lazy" width="1440" height="900"><figcaption><b>Overview</b>Health banner, 24-hour KPIs, runs per hour, agents, recent runs and providers.</figcaption></figure>
-    </div>
-  </div>
-</section>
-
+<!-- INSTALL -->
 <section id="deploy">
-  <div class="wrap split">
-    <div class="reveal">
-      <div class="eyebrow">Deploy</div>
-      <h2>Live at <span class="grad">hub.goelagents.in</span> in minutes</h2>
-      <p class="sub">The setup script checks Docker, builds the containers, waits for health, trusts the HTTPS gateway's certificate and verifies the result. No admin rights? It switches to a mode that needs none.</p>
-      <ul class="checks">
-        <li><b>Caddy HTTPS gateway</b> with HTTP/2 and HTTP/3, security headers and clean URLs.</li>
-        <li><b>Hardened containers:</b> non-root, read-only, capabilities dropped, resource limits.</li>
-        <li><b>Day-2 ready:</b> upgrade, backup, restore and uninstall are one flag each.</li>
-      </ul>
-    </div>
-    <div class="reveal">
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" aria-selected="true" data-tab="win">Windows</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="nix">macOS / Linux</button>
-      </div>
-      <pre class="code panel" data-panel="win"><span class="c"># clone, then one command (admin or not)</span>
-git clone https://github.com/rahgoel2510/agent-hq.git
-cd agent-hq
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-
-<span class="c"># ==> Checking prerequisites ........ OK</span>
-<span class="c"># ==> Building and starting ......... OK</span>
-<span class="c"># ==> Verifying https://hub.goelagents.in</span>
-<span class="s">Agent HQ is ready: https://hub.goelagents.in</span></pre>
-      <pre class="code panel" data-panel="nix" hidden><span class="c"># clone, then one command (asks for sudo once)</span>
-git clone https://github.com/rahgoel2510/agent-hq.git
-cd agent-hq
-./setup.sh
-
-<span class="c"># ==> Checking prerequisites ........ OK</span>
-<span class="c"># ==> Building and starting ......... OK</span>
-<span class="c"># ==> Verifying https://hub.goelagents.in</span>
-<span class="s">Agent HQ is ready: https://hub.goelagents.in</span></pre>
-    </div>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap" style="max-width:820px">
-    <div class="center reveal" style="margin-bottom:36px">
-      <div class="eyebrow">FAQ</div>
-      <h2>Questions, answered</h2>
-    </div>
-    <details class="reveal"><summary>Does it really run on free models?</summary><p>Yes. It uses OpenRouter's free models, including free embedding models for the knowledge chatbot, or any model you run locally with Ollama. A free-only guard refuses anything with a price.</p></details>
-    <details class="reveal"><summary>Where does my data go?</summary><p>Everything is stored in a database on your machine. Only masked text is sent to a model provider, and agents marked local-only never call a cloud model at all.</p></details>
-    <details class="reveal"><summary>What is the difference between an agent and an agentic workflow here?</summary><p>An agent step lets a model plan and call tools in a loop. A workflow chains agent, LLM and tool steps with branches, loops and error handling, so the overall process stays predictable while each step can still reason.</p></details>
-    <details class="reveal"><summary>Can I connect my own tools?</summary><p>Yes. Any MCP server reachable over HTTP can be added in Settings and allow-listed per agent, next to the built-in sandboxed tools.</p></details>
-    <details class="reveal"><summary>Do I need admin rights to install it?</summary><p>No. Docker Desktop has to be installed once, but the setup script works for standard users: it trusts the certificate for your account and creates an Agent HQ app shortcut instead of editing the hosts file.</p></details>
-    <details class="reveal"><summary>Is it free to use commercially?</summary><p>Yes, under the MIT licence. Check the terms of the model providers you use.</p></details>
-  </div>
-</section>
-
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="final reveal">
-      <div class="eyebrow">Get started</div>
-      <h2>Run your first private agent today</h2>
-      <p class="sub" style="margin:0 auto 30px">Clone the repository, run one command, add a free OpenRouter key and pick a blueprint.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="https://github.com/rahgoel2510/agent-hq#quick-start">Read the quick start →</a>
+  <div class="wrap install">
+    <div>
+      <span class="eyebrow rv">Deploy</span>
+      <h2 class="words" data-words>Live at hub.goelagents.in in minutes</h2>
+      <p class="sub rv">The setup script checks Docker, builds the containers, waits for health, trusts the gateway certificate and verifies HTTPS. No admin rights? It switches to a mode that needs none.</p>
+      <div class="ctas rv" style="margin-top:30px">
+        <a class="btn btn-primary" href="https://github.com/rahgoel2510/agent-hq#quick-start">Read the quick start</a>
         <a class="btn btn-ghost" href="https://github.com/rahgoel2510/agent-hq/blob/main/docs/SETUP_SOP.md">Setup SOP</a>
+      </div>
+    </div>
+    <div class="term rv" id="term">
+      <div class="run-bar"><i></i><i></i><i></i>&nbsp; terminal
+        <span class="ostabs" role="tablist"><button class="ostab" role="tab" aria-selected="true" data-os="win">Windows</button><button class="ostab" role="tab" aria-selected="false" data-os="nix">macOS / Linux</button></span></div>
+      <pre id="termtxt" aria-live="off"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="padding-top:40px">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow rv">FAQ</span><h2 class="words" data-words>Questions, answered</h2></div>
+    <div class="faq">
+      <details class="rv"><summary>Does it really run on free models?</summary><p>Yes. Chat and embeddings use OpenRouter's free models, or any model you run locally with Ollama. A free-only guard refuses anything with a price.</p></details>
+      <details class="rv"><summary>Where does my data go?</summary><p>Everything is stored on your machine. Only masked text is sent to a model provider, and agents marked local-only never call a cloud model at all.</p></details>
+      <details class="rv"><summary>What is the difference between an agent and an agentic workflow?</summary><p>An agent step lets a model plan and call tools in a loop. A workflow chains agent, LLM and tool steps with branches, loops and error handling, so the process stays predictable while each step can still reason.</p></details>
+      <details class="rv"><summary>Do I need admin rights to install it?</summary><p>No. Docker Desktop has to be installed once, but the setup script works for standard users: it trusts the certificate for your account and creates an Agent HQ app shortcut instead of editing the hosts file.</p></details>
+      <details class="rv"><summary>Can I use it commercially?</summary><p>Yes, under the MIT licence. Check the terms of the model providers you use.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:40px">
+  <div class="wrap">
+    <div class="final rv">
+      <span class="eyebrow">Get started</span>
+      <h2 style="max-width:760px;margin:16px auto">Run your first <span class="grad">private agent</span> today</h2>
+      <p class="sub" style="margin:0 auto 34px">Clone, run one command, add a free OpenRouter key and pick a blueprint.</p>
+      <div class="ctas" style="justify-content:center">
+        <a class="btn btn-primary" href="https://github.com/rahgoel2510/agent-hq">Get Agent HQ on GitHub</a>
+        <a class="btn btn-ghost" href="ai-agents-field-guide.html">Read the AI agents field guide</a>
       </div>
     </div>
   </div>
@@ -420,31 +637,424 @@ cd agent-hq
 
 <footer>
   <div class="wrap">
-    <span>Agent HQ · MIT licensed · Built with FastAPI, React, Presidio and Caddy</span>
-    <span><a href="https://github.com/rahgoel2510/agent-hq">GitHub</a> · <a href="ai-agents-field-guide.html">AI agents field guide</a> · <a href="https://github.com/rahgoel2510/agent-hq/blob/main/docs/RAG_SOP.md">RAG SOP</a> · <a href="https://github.com/rahgoel2510/agent-hq/blob/main/LICENSE">Licence</a></span>
+    <span>Agent HQ · MIT licensed · FastAPI, React, Presidio, Caddy</span>
+    <span><a href="https://github.com/rahgoel2510/agent-hq">GitHub</a> · <a href="ai-agents-field-guide.html">Field guide</a> · <a href="https://github.com/rahgoel2510/agent-hq/blob/main/docs/RAG_SOP.md">RAG SOP</a> · <a href="https://github.com/rahgoel2510/agent-hq/blob/main/docs/SETUP_SOP.md">Setup SOP</a></span>
   </div>
 </footer>
 
 <script>
-// reveal on scroll
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target) } }), { threshold: .12 });
-document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-// copy buttons
-document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500) } catch {}
-}));
-// privacy demo: what the model sees vs what the user sees
-const demo = document.getElementById("demo"), sw = document.getElementById("sw"), swl = document.getElementById("swl");
-const setMask = on => { demo.classList.toggle("masked", on); sw.setAttribute("aria-checked", on); swl.textContent = on ? "What the model sees" : "What the user sees" };
-sw.addEventListener("click", () => setMask(sw.getAttribute("aria-checked") !== "true"));
-setMask(true);
-let auto = setInterval(() => setMask(sw.getAttribute("aria-checked") !== "true"), 3200);
-sw.addEventListener("click", () => clearInterval(auto), { once: true });
-// install tabs
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
-  document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
-}));
+(() => {
+"use strict";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e };
+
+/* ---------- nav, progress ---------- */
+const nav = $("#nav"), prog = $("#progress");
+const onScroll = () => {
+  const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  prog.style.transform = `scaleX(${p})`;
+  nav.classList.toggle("scrolled", h.scrollTop > 20);
+  tiltFrame();
+};
+addEventListener("scroll", onScroll, { passive: true });
+
+/* ---------- reveal + split words ---------- */
+$$("[data-words]").forEach(h => {
+  const parts = h.innerHTML.split(/(\s+)/);
+  h.innerHTML = parts.map((p, i) => /^\s+$/.test(p) ? p : `<span class="w" style="transition-delay:${(i / 2) * 45}ms">${p}</span>`).join("");
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  e.target.dispatchEvent(new Event("reveal"));
+  io.unobserve(e.target);
+}), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+$$(".rv,[data-words],.tile,#bench,#pipe,#space,#term").forEach(n => io.observe(n));
+
+/* ---------- counters ---------- */
+const countUp = (n, to, dec = 0, pre = "", suf = "") => {
+  if (RM) { n.textContent = pre + to.toLocaleString("en", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; return }
+  const t0 = performance.now(), d = 1600;
+  const f = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 4);
+    n.textContent = pre + (to * e).toLocaleString("en", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    if (k < 1) requestAnimationFrame(f) };
+  requestAnimationFrame(f);
+};
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const n = e.target;
+  countUp(n, +n.dataset.count, +(n.dataset.dec || 0), n.dataset.pre || "", n.dataset.suf || ""); cio.unobserve(n);
+}), { threshold: .6 });
+$$("[data-count]").forEach(n => cio.observe(n));
+
+/* ---------- hero network canvas ---------- */
+const cv = $("#net"), cx = cv.getContext("2d");
+let W, H, pts = [], mouse = { x: -999, y: -999 }, heroOn = true;
+const COLORS = ["34,211,238", "167,139,250", "244,114,182"];
+const size = () => {
+  const r = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+  const n = Math.min(110, Math.floor(W * H / 14000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, c: COLORS[Math.random() * 3 | 0], r: Math.random() * 1.6 + .6 }));
+};
+const draw = () => {
+  cx.clearRect(0, 0, W, H);
+  for (const p of pts) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+    const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 160) { p.x -= dx / d * .6; p.y -= dy / d * .6 }
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 130) { cx.strokeStyle = `rgba(${a.c},${(1 - d / 130) * .22})`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke() }
+  }
+  for (const p of pts) { cx.fillStyle = `rgba(${p.c},.85)`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill() }
+  if (heroOn && !RM) requestAnimationFrame(draw);
+};
+size(); addEventListener("resize", size);
+$(".hero").addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(); mouse = { x: e.clientX - b.left, y: e.clientY - b.top } });
+$(".hero").addEventListener("mouseleave", () => mouse = { x: -999, y: -999 });
+new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; if (heroOn && !was) requestAnimationFrame(draw) }).observe($(".hero"));
+draw();
+
+/* ---------- rotating words ---------- */
+const rot = $$("#rot span"); let ri = 0;
+if (!RM) setInterval(() => { const a = rot[ri]; a.classList.remove("on"); a.classList.add("out"); setTimeout(() => a.classList.remove("out"), 700); ri = (ri + 1) % rot.length; rot[ri].classList.add("on") }, 2600);
+
+/* ---------- hero live run ---------- */
+const SCEN = [
+  { no: "#26", cat: "refund", node: "r", edge: "me-r", out: "me-x",
+    parts: [["Hi, I'm "], ["Dana Lee", "[PERSON_1]"], [" ("], ["dana.lee@example.com", "[EMAIL_ADDRESS_1]"], [", "], ["+44 7700 900123", "[PHONE_NUMBER_1]"], ["). Order #48213 arrived broken again. Refund please."]],
+    reply: [["Hi "], ["Dana", "[PERSON_1]"], [", I'm sorry order #48213 arrived damaged again. I've started a full refund and you'll get a confirmation at "], ["dana.lee@example.com", "[EMAIL_ADDRESS_1]"], ["."]] },
+  { no: "#31", cat: "technical", node: "t", edge: "me-t", out: "me-y",
+    parts: [["This is "], ["Arjun Mehta", "[PERSON_1]"], [", VPN fails with error 691 since my reset. My key is "], ["sk-or-v1-9f2c…e41a", "[REDACTED_SECRET]"], [", call me on "], ["+91 98765 43210", "[PHONE_NUMBER_1]"], ["."]],
+    reply: [["Hi "], ["Arjun", "[PERSON_1]"], [", error 691 follows a password change: sign out of the client, wait 5 minutes for sync, then sign in. Please never share keys; I've removed it."]] },
+];
+const span = (raw, ph, cls) => ph ? `<span class="pii ${cls}" data-raw="${esc(raw)}" data-ph="${esc(ph)}">${esc(cls === "hit" || cls === "back" ? raw : ph)}</span>` : esc(raw);
+const intext = $("#intext"), outtext = $("#outtext"), caret = $("#caret");
+const setNode = (id, cls) => { const g = $("#mn-" + id); g.classList.remove("run", "ok", "skip"); if (cls) g.classList.add(cls) };
+const setEdge = (id, cls) => { const p = $("#" + id); p.classList.remove("on", "skip"); if (cls) p.classList.add(cls) };
+const who = m => { $("#w-model").classList.toggle("on", m); $("#w-user").classList.toggle("on", !m) };
+async function heroLoop() {
+  let k = 0;
+  for (;;) {
+    const s = SCEN[k++ % SCEN.length];
+    $("#runno").textContent = s.no; $("#runst").classList.remove("ok"); $("#runstt").textContent = "running";
+    ["tri", "r", "t", "g", "o"].forEach(n => setNode(n)); ["me-r", "me-t", "me-g", "me-x", "me-y", "me-z"].forEach(e => setEdge(e));
+    $("#chip").classList.remove("on"); $("#maskcount").classList.remove("on"); outtext.innerHTML = ""; caret.style.display = ""; who(true);
+    // type the raw input
+    const raw = s.parts.map(p => p[0]).join(""); intext.textContent = "";
+    if (RM) intext.textContent = raw; else for (let i = 0; i <= raw.length; i += 2) { intext.textContent = raw.slice(0, i); await sleep(18) }
+    caret.style.display = "none";
+    intext.innerHTML = s.parts.map(p => span(p[0], p[1], "hit")).join(""); await sleep(500);
+    $("#scan").classList.remove("go"); void $("#scan").offsetWidth; $("#scan").classList.add("go"); await sleep(600);
+    for (const n of $$(".pii", intext)) { n.classList.replace("hit", "ph"); n.textContent = n.dataset.ph; await sleep(260) }
+    $("#maskcount").textContent = `${$$(".pii", intext).length} values masked`; $("#maskcount").classList.add("on"); await sleep(400);
+    // triage
+    setNode("tri", "run"); await sleep(900); setNode("tri", "ok");
+    $("#chip").textContent = `{"category":"${s.cat}"}`; $("#chip").classList.add("on");
+    for (const n of ["r", "t", "g"]) if (n !== s.node) { setNode(n, "skip"); setEdge("me-" + n, "skip") }
+    setEdge(s.edge, "on"); await sleep(500); setNode(s.node, "run"); await sleep(1100); setNode(s.node, "ok"); setEdge(s.edge);
+    setEdge(s.out, "on"); setNode("o", "run"); await sleep(500);
+    // stream masked reply
+    const reply = s.reply; let html = "";
+    for (const p of reply) { if (p[1]) { html += span(p[0], p[1], "ph"); outtext.innerHTML = html; await sleep(120) } else { for (let i = 0; i <= p[0].length; i += 3) { outtext.innerHTML = html + esc(p[0].slice(0, i)); await sleep(14) } html += esc(p[0]) } }
+    outtext.innerHTML = html; setNode("o", "ok"); setEdge(s.out); $("#runst").classList.add("ok"); $("#runstt").textContent = "success";
+    await sleep(1600);
+    // unmask for the user
+    who(false);
+    for (const n of $$(".pii", outtext)) { if (n.dataset.ph.startsWith("[REDACTED")) continue; n.classList.replace("ph", "back"); n.textContent = n.dataset.raw; await sleep(220) }
+    await sleep(3200);
+    if (RM) return;
+  }
+}
+heroLoop();
+
+/* ---------- privacy scrollytelling ---------- */
+const P = [["Hi, I'm "], ["Dana Lee", "[PERSON_1]"], [" ("], ["dana.lee@example.com", "[EMAIL_ADDRESS_1]"], [", "], ["+44 7700 900123", "[PHONE_NUMBER_1]"], ["), card "], ["4111 1111 1111 1111", "[CREDIT_CARD_1]"], [". Order #48213 arrived broken."]];
+const STAGES = [
+  { who: "raw input", cls: "", mode: "hit" },
+  { who: "masked at the edge", cls: "", mode: "ph" },
+  { who: "what the model sees", cls: "model", mode: "ph", extra: '\n\n<span style="color:var(--violet)">→ {"category": "refund", "urgency": "high"}</span>' },
+  { who: "stored in logs, cache, memory", cls: "", mode: "ph", pre: '<span style="color:var(--faint)">runs.input = </span>"', post: '"' },
+  { who: "what the user sees", cls: "user", mode: "back", reply: true },
+];
+const R = [["Hi "], ["Dana", "[PERSON_1]"], [", I'm sorry order #48213 arrived broken. Your refund is on its way and a confirmation will go to "], ["dana.lee@example.com", "[EMAIL_ADDRESS_1]"], ["."]];
+const ptxt = $("#ptxt"), pwho = $("#pwho");
+let cur = -1;
+function setStage(i) {
+  if (i === cur) return; cur = i; const s = STAGES[i];
+  $$(".st-node").forEach((n, k) => { n.classList.toggle("on", k === i); n.classList.toggle("done", k < i) });
+  $("#railfill").style.width = (i / 4 * 80) + "%";
+  pwho.textContent = s.who; pwho.className = "who " + s.cls;
+  ptxt.style.opacity = 0;
+  setTimeout(() => { const src = s.reply ? R : P; ptxt.innerHTML = (s.pre || "") + src.map(p => span(p[0], p[1], s.mode)).join("") + (s.post || "") + (s.extra || ""); ptxt.style.opacity = 1 }, 180);
+  $$(".steps-text .step").forEach((n, k) => n.classList.toggle("on", k === i));
+}
+setStage(0);
+const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setStage(+e.target.dataset.stage) }), { rootMargin: "-45% 0px -45% 0px" });
+$$(".steps-text .step").forEach(n => sio.observe(n));
+
+/* ---------- workflow player ---------- */
+const hl = l => esc(l)
+  .replace(/^(\s*#.*)$/, '<span class="yc">$1</span>')
+  .replace(/^(\s*-?\s*)([a-z_-]+)(:)/, '$1<span class="yk">$2</span>$3')
+  .replace(/(\$\{\{[^}]*\}\}|failure\(\)|always\(\))/g, '<span class="ys">$1</span>')
+  .replace(/: (true|false|\d+(\.\d+)?|json|medium|high|llm|agent|tool)(\s|$|,| })/g, ': <span class="yv">$1</span>$3');
+const T = {
+  triage: {
+    name: "Support triage router", tag: "branching",
+    yaml: `name: Support triage router
+privacy: { mask: true, pseudonymize: true }
+steps:
+  - id: triage
+    uses: llm
+    with:
+      format: json
+      reasoning: medium
+      prompt: Classify \${{ input }}
+  - id: refund
+    if: \${{ steps.triage.json.category == 'refund' }}
+    uses: agent
+    with: { prompt: Draft a refund reply }
+  - id: technical
+    if: \${{ steps.triage.json.category == 'technical' }}
+    uses: agent
+    with: { prompt: Troubleshoot with the KB }
+  - id: escalate
+    if: failure()
+    uses: tool
+    with: { tool: create_ticket }`,
+    nodes: { triage: [30, 140, "Triage", "llm · json", [4, 9]], refund: [260, 40, "Refund reply", "agent", [10, 13]], technical: [260, 140, "Technical help", "agent", [14, 17]], escalate: [470, 240, "Escalate", "tool · on failure", [18, 21]], reply: [470, 90, "Send reply", "output", [3, 3]] },
+    edges: [["triage", "refund", "refund"], ["triage", "technical", "technical"], ["refund", "reply"], ["technical", "reply"], ["triage", "escalate", "failure()", "dash"]],
+    scen: {
+      "Refund request": [["triage", "run", "i", "triage: masked input → model (reasoning: medium)"], ["triage", "ok", "o", 'triage: {"category": "refund", "urgency": "high"}', 1], ["technical", "skip", "w", "technical: skipped, condition false"], ["escalate", "skip", "w", "escalate: skipped, no failure"], ["refund", "run", "i", "refund: agent drafting reply for [PERSON_1]"], ["refund", "r", "r", "  thinking: order #48213, second damage → full refund, apologise"], ["refund", "ok", "o", "refund: reply drafted (412 tokens)"], ["reply", "ok", "o", "run succeeded · 3 jobs · 2 skipped"]],
+      "VPN problem": [["triage", "run", "i", "triage: masked input → model"], ["triage", "ok", "o", 'triage: {"category": "technical"}', 1], ["refund", "skip", "w", "refund: skipped, condition false"], ["escalate", "skip", "w", "escalate: skipped, no failure"], ["technical", "run", "i", "technical: agent calls kb_search(\"error 691\")"], ["technical", "r", "m", "  tool result masked: 0 values"], ["technical", "ok", "o", "technical: fix found in vpn-remote-access.md"], ["reply", "ok", "o", "run succeeded"]],
+      "Model outage": [["triage", "run", "i", "triage: masked input → model"], ["triage", "fail", "w", "triage: upstream 503 after 3 retries"], ["refund", "skip", "w", "refund: skipped"], ["technical", "skip", "w", "technical: skipped"], ["escalate", "run", "i", "escalate: if failure() → create_ticket"], ["escalate", "ok", "o", "escalate: ticket INC-2291 opened for a human"], ["reply", "skip", "w", "run failed, safely escalated"]],
+    } },
+  writer: {
+    name: "Self-correcting writer", tag: "loop",
+    yaml: `name: Self-correcting writer
+steps:
+  - id: draft
+    uses: llm
+    with: { prompt: Launch note for \${{ input }} }
+  - id: review
+    uses: llm
+    until: \${{ steps.review.json.score >= 8 }}
+    max-attempts: 3
+    with:
+      format: json
+      reasoning: high
+      prompt: Score 1-10 and improve the draft
+  - id: polish
+    if: always()
+    uses: llm
+    with: { prompt: Final copy-edit }`,
+    nodes: { draft: [30, 130, "Draft", "llm", [3, 5]], review: [250, 130, "Review", "until score ≥ 8", [6, 13]], polish: [470, 130, "Polish", "always()", [14, 17]] },
+    edges: [["draft", "review"], ["review", "polish"], ["review", "review", "retry", "loop"]],
+    scen: {
+      "Passes on try 2": [["draft", "run", "i", "draft: writing launch note"], ["draft", "ok", "o", "draft: 180 words"], ["review", "run", "i", "review: attempt 1/3"], ["review", "r", "r", "  thinking: tone fine, missing date and call to action"], ["review", "run", "w", 'review: {"score": 6} → until not met, retrying', 2], ["review", "run", "i", "review: attempt 2/3 with feedback"], ["review", "ok", "o", 'review: {"score": 9} ✓ until met'], ["polish", "run", "i", "polish: final copy-edit"], ["polish", "ok", "o", "run succeeded · 4 model calls"]],
+      "Never good enough": [["draft", "run", "i", "draft: writing"], ["draft", "ok", "o", "draft: 140 words"], ["review", "run", "w", 'review: attempt 1 {"score": 5}', 2], ["review", "run", "w", 'review: attempt 2 {"score": 6}', 2], ["review", "fail", "w", 'review: attempt 3 {"score": 7} · max-attempts reached'], ["polish", "run", "i", "polish: if always() → still runs"], ["polish", "ok", "o", "polish: best draft cleaned up, run marked failed"]],
+    } },
+  docs: {
+    name: "Private document reviewer", tag: "privacy",
+    yaml: `name: Private document reviewer
+privacy:
+  mask: true
+  pseudonymize: true
+  local-only: true
+steps:
+  - id: extract
+    uses: agent
+    with:
+      reasoning: high
+      format: json
+      prompt: List personal data and risks
+  - id: flag
+    if: \${{ steps.extract.json.risk == 'high' }}
+    uses: tool
+    with: { tool: notify_dpo }
+  - id: summary
+    uses: llm
+    with: { prompt: Summarise for the owner }`,
+    nodes: { mask: [20, 130, "Mask", "presidio · local", [2, 5]], extract: [200, 130, "Extract risks", "agent · json", [7, 12]], flag: [420, 40, "Notify DPO", "if risk == high", [13, 16]], summary: [420, 220, "Summary", "llm", [17, 19]] },
+    edges: [["mask", "extract"], ["extract", "flag", "high risk"], ["extract", "summary"]],
+    scen: {
+      "Contract with IBAN": [["mask", "run", "i", "mask: scanning notes.txt with Presidio"], ["mask", "ok", "m", "mask: 2 PERSON, 1 EMAIL, 1 IBAN, 1 CREDIT_CARD → placeholders"], ["extract", "run", "i", "extract: local model (data never leaves the machine)"], ["extract", "r", "r", "  thinking: [IBAN_CODE_1] shared by email, test card present"], ["extract", "ok", "o", 'extract: {"risk": "high", "items": 5}', 1], ["flag", "run", "i", "flag: notify_dpo([PERSON_1], risk=high)"], ["flag", "ok", "o", "flag: DPO notified"], ["summary", "run", "i", "summary: writing"], ["summary", "ok", "o", "run succeeded · 0 raw values stored"]],
+      "Clean memo": [["mask", "run", "i", "mask: scanning memo.md"], ["mask", "ok", "m", "mask: 0 values found"], ["extract", "run", "i", "extract: local model"], ["extract", "ok", "o", 'extract: {"risk": "low", "items": 0}', 1], ["flag", "skip", "w", "flag: skipped, risk is low"], ["summary", "run", "i", "summary: writing"], ["summary", "ok", "o", "run succeeded"]],
+    } },
+  rag: {
+    name: "Knowledge answer (RAG)", tag: "retrieval",
+    yaml: `# rag.py · chosen by benchmark
+embed_model: nvidia/nemotron-3.5-embed-1b:free
+embed_mode: input_type
+retrieval: dense
+top_k: 4
+min_score: 0.30
+semantic_cache: 0.95
+chat_model: openrouter/free
+# answer only from retrieved passages,
+# cite them as [1] [2], else say
+# "not in the knowledge base"`,
+    nodes: { mask: [20, 130, "Mask query", "per-session vault", [1, 1]], cache: [170, 130, "Answer cache", "exact · semantic", [7, 7]], retrieve: [320, 130, "Retrieve", "dense · top 4", [2, 5]], answer: [480, 50, "Answer", "with citations", [8, 11]], none: [480, 220, "Not found", "no model call", [6, 6]] },
+    edges: [["mask", "cache"], ["cache", "retrieve", "miss"], ["retrieve", "answer", "≥ 0.30"], ["retrieve", "none", "< 0.30", "dash"]],
+    scen: {
+      "In the knowledge base": [["mask", "run", "i", 'mask: "my VPN says 691" → 0 values'], ["mask", "ok", "o", "mask: done"], ["cache", "run", "i", "cache: exact miss, semantic best 0.81 < 0.95"], ["cache", "ok", "w", "cache: miss"], ["retrieve", "run", "i", "retrieve: embed query (2,048 dims), cosine over 38 chunks"], ["retrieve", "ok", "o", "retrieve: top score 0.61 · vpn-remote-access.md > Common errors", 1], ["none", "skip", "w", "not found: skipped"], ["answer", "run", "i", "answer: grounded prompt, 4 passages"], ["answer", "ok", "o", "answer: cites [1] · cached for next time"]],
+      "Not in the KB": [["mask", "run", "i", 'mask: "what is the stock price?"'], ["mask", "ok", "o", "mask: done"], ["cache", "ok", "w", "cache: miss"], ["retrieve", "run", "i", "retrieve: cosine over 38 chunks"], ["retrieve", "ok", "w", "retrieve: top score 0.21 < 0.30", 1], ["answer", "skip", "w", "answer: skipped"], ["none", "run", "i", "not found: honest answer, zero model calls"], ["none", "ok", "o", "run succeeded · no hallucination possible"]],
+      "Asked before": [["mask", "ok", "o", "mask: done"], ["cache", "run", "i", "cache: semantic match 0.97 ≥ 0.95"], ["cache", "ok", "o", "cache: hit · answered in 40 ms"], ["retrieve", "skip", "w", "retrieve: skipped (cache)"], ["answer", "skip", "w", "answer: skipped"], ["none", "skip", "w", "not found: skipped"]],
+    } },
+};
+const NW = 150, NH = 52;
+let curT = "triage", curS = null, running = 0;
+const gsvg = $("#gsvg"), yaml = $("#yaml"), con = $("#console");
+function renderTemplate(key) {
+  const t = T[key]; curT = key; running++;
+  $$(".ptab").forEach(b => b.setAttribute("aria-selected", b.dataset.k === key));
+  yaml.innerHTML = t.yaml.split("\n").map((l, i) => `<div class="yl" data-l="${i + 1}"><span class="n">${i + 1}</span><span class="c">${hl(l) || " "}</span></div>`).join("");
+  const sc = $("#scens"); sc.innerHTML = "";
+  Object.keys(t.scen).forEach((s, i) => { const b = document.createElement("button"); b.className = "scen"; b.textContent = s; b.setAttribute("aria-pressed", i === 0); b.onclick = () => { $$(".scen").forEach(x => x.setAttribute("aria-pressed", x === b)); curS = s; play() }; sc.appendChild(b) });
+  curS = Object.keys(t.scen)[0];
+  gsvg.innerHTML = "";
+  const defs = el("defs", {}, gsvg); const m = el("marker", { id: "ar", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs); el("path", { d: "M0 0L10 5L0 10z", fill: "#26345a" }, m);
+  t.edges.forEach(([a, b, label, style]) => {
+    const A = t.nodes[a], B = t.nodes[b]; let d, lx, ly;
+    if (a === b) { const x = A[0] + NW / 2, y = A[1]; d = `M${x - 30} ${y} C${x - 40} ${y - 60} ${x + 40} ${y - 60} ${x + 30} ${y}`; lx = x; ly = y - 50 }
+    else { const x1 = A[0] + NW, y1 = A[1] + NH / 2, x2 = B[0], y2 = B[1] + NH / 2, mx = (x1 + x2) / 2; d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2 - 2} ${y2}`; lx = mx; ly = (y1 + y2) / 2 - 8 }
+    el("path", { d, class: "ge" + (style === "dash" ? " dash" : ""), id: `ge-${a}-${b}`, "marker-end": "url(#ar)" }, gsvg);
+    if (label) { const tx = el("text", { x: lx, y: ly, class: "gl", id: `gl-${a}-${b}`, "text-anchor": "middle" }, gsvg); tx.textContent = label }
+  });
+  for (const [id, [x, y, t1, t2]] of Object.entries(t.nodes)) {
+    const g = el("g", { class: "gn", id: "gn-" + id }, gsvg);
+    el("rect", { x: x - 4, y: y - 4, width: NW + 8, height: NH + 8, rx: 16, class: "ring" }, g);
+    el("rect", { x, y, width: NW, height: NH, rx: 13 }, g);
+    const a = el("text", { x: x + 14, y: y + 22, class: "t1" }, g); a.textContent = t1;
+    const b = el("text", { x: x + 14, y: y + 40, class: "t2" }, g); b.textContent = t2;
+    [["okb", "✓", "#34d399"], ["failb", "✕", "#f87171"], ["skipb", "–", "#5d6c8b"]].forEach(([c, s, f]) => { const z = el("text", { x: x + NW - 16, y: y + 22, class: "badge " + c, fill: f }, g); z.textContent = s });
+  }
+  con.innerHTML = '<div><span class="tm">--:--</span> <span class="i">ready</span> · press Run or pick a scenario</div>';
+}
+function log(cls, text) {
+  const d = document.createElement("div"); const t = new Date();
+  d.innerHTML = `<span class="tm">${String(t.getMinutes()).padStart(2, "0")}:${String(t.getSeconds()).padStart(2, "0")}</span> <span class="${cls}">${esc(text).replace(/(\[[A-Z_0-9]+\])/g, '<span class="m">$1</span>')}</span>`;
+  con.appendChild(d); con.scrollTop = con.scrollHeight;
+}
+function hlLines(range) { $$(".yl").forEach(l => { const n = +l.dataset.l; l.classList.toggle("hl", !!range && n >= range[0] && n <= range[1]) }); const f = range && $(`.yl[data-l="${range[0]}"]`); if (f) yaml.scrollTo({ top: f.offsetTop - 80, behavior: RM ? "auto" : "smooth" }) }
+async function play() {
+  const my = ++running, t = T[curT], ev = t.scen[curS];
+  Object.keys(t.nodes).forEach(id => $("#gn-" + id).setAttribute("class", "gn"));
+  $$(".ge").forEach(e => e.setAttribute("class", e.getAttribute("class").replace(/ (on|done|skip)/g, "")));
+  $$(".gl").forEach(e => e.classList.remove("on"));
+  con.innerHTML = ""; log("i", `run started · ${t.name} · scenario "${curS}"`);
+  const into = id => t.edges.filter(e => e[1] === id && e[0] !== id);
+  for (const [id, st, cls, text, labelOn] of ev) {
+    if (my !== running) return;
+    const g = $("#gn-" + id);
+    if (st === "run" || st === "ok" || st === "fail") into(id).forEach(([a]) => { const p = $(`#ge-${a}-${id}`); if (p && !/skip/.test($("#gn-" + a).getAttribute("class"))) p.setAttribute("class", p.getAttribute("class").replace(/ (on|done)/g, "") + (st === "run" ? " on" : " done")) });
+    if (st === "skip") into(id).forEach(([a]) => { const p = $(`#ge-${a}-${id}`); if (p) p.setAttribute("class", p.getAttribute("class") + " skip") });
+    if (labelOn) t.edges.filter(e => e[0] === id).forEach(([a, b]) => { const tg = $("#gn-" + b); const lab = $(`#gl-${a}-${b}`); if (lab) lab.classList.toggle("on", ev.some(x => x[0] === b && x[1] !== "skip")) });
+    if (st !== "r") g.setAttribute("class", "gn " + st);
+    if (st === "run") hlLines(t.nodes[id][4]);
+    if (id === "review" && st === "run" && labelOn === 2) { const p = $("#ge-review-review"); p.setAttribute("class", "ge on"); $("#gl-review-review").classList.add("on") }
+    log(cls, text);
+    await sleep(st === "run" ? 900 : st === "r" ? 700 : 450);
+  }
+  if (my !== running) return;
+  $$(".ge.on").forEach(e => e.setAttribute("class", e.getAttribute("class").replace(" on", " done")));
+  hlLines(null);
+}
+const ptabs = $("#ptabs");
+Object.entries(T).forEach(([k, t]) => { const b = document.createElement("button"); b.className = "ptab"; b.setAttribute("role", "tab"); b.dataset.k = k; b.innerHTML = `${esc(t.name)} <i>${t.tag}</i>`; b.onclick = () => { renderTemplate(k); play() }; ptabs.appendChild(b) });
+$("#runbtn").onclick = play;
+renderTemplate("triage");
+let played = false;
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play() } }, { threshold: .35 }).observe($("#play"));
+
+/* ---------- RAG vector space ---------- */
+const vs = $("#vsvg");
+const CL = [["#22d3ee", 90, 110, "VPN"], ["#a78bfa", 330, 90, "Passwords"], ["#f472b6", 120, 290, "Leave"], ["#34d399", 340, 290, "Expenses"], ["#fbbf24", 230, 190, "Escalation"]];
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const dots = [];
+el("rect", { width: 460, height: 400, fill: "transparent" }, vs);
+for (let gx = 0; gx <= 460; gx += 46) el("line", { x1: gx, y1: 0, x2: gx, y2: 400, stroke: "#111a2e" }, vs);
+for (let gy = 0; gy <= 400; gy += 40) el("line", { x1: 0, y1: gy, x2: 460, y2: gy, stroke: "#111a2e" }, vs);
+const lines = el("g", {}, vs);
+CL.forEach(([c, x, y, name], ci) => {
+  const lab = el("text", { x, y: y - 50, fill: c, "font-size": 11, "font-family": "ui-monospace,monospace", "text-anchor": "middle", opacity: .7 }, vs); lab.textContent = name;
+  const n = ci === 4 ? 5 : 8;
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = rnd() * 38 + 6; const tx = x + Math.cos(a) * r, ty = y + Math.sin(a) * r;
+    const d = el("circle", { cx: 230, cy: 200, r: 0, fill: c, class: "dot", opacity: .85 }, vs); dots.push({ d, tx, ty, c, ci }) }
+});
+const dup = el("circle", { cx: 230, cy: 200, r: 0, fill: "#f87171", class: "dot" }, vs);
+const q = el("g", { opacity: 0, class: "dot" }, vs);
+el("circle", { cx: 0, cy: 0, r: 16, fill: "rgba(34,211,238,.15)", stroke: "#22d3ee" }, q);
+el("path", { d: "M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z", fill: "#eaf0fb" }, q);
+let ragRunning = false;
+async function ragAnim() {
+  if (ragRunning) return; ragRunning = true;
+  const items = $$("#pipe li");
+  const step = async i => { items[i].classList.add("on"); const c = $(".ct", items[i]); countUp(c, Math.abs(+c.dataset.c), 0, c.dataset.pre || "", "") };
+  await step(0); await sleep(500);
+  await step(1);
+  for (let i = 0; i < dots.length; i++) { const o = dots[i]; o.d.setAttribute("r", 4.5); o.d.setAttribute("cx", o.tx); o.d.setAttribute("cy", o.ty); if (i % 4 === 0) await sleep(40) }
+  await sleep(500); await step(2);
+  dup.setAttribute("r", 5); dup.setAttribute("cx", 110); dup.setAttribute("cy", 120); await sleep(800);
+  dup.setAttribute("cy", 430); dup.setAttribute("opacity", 0); await sleep(600);
+  await step(3); await sleep(600); await step(4);
+  const target = [118, 136];
+  q.setAttribute("transform", `translate(${target[0]} ${target[1]})`); q.setAttribute("opacity", 1); await sleep(700);
+  const near = dots.map(o => ({ o, d: Math.hypot(o.tx - target[0], o.ty - target[1]) })).sort((a, b) => a.d - b.d).slice(0, 4);
+  for (const { o } of near) { const l = el("line", { x1: target[0], y1: target[1], x2: o.tx, y2: o.ty, class: "qline" }, lines); await sleep(120); l.classList.add("on"); o.d.setAttribute("r", 7) }
+}
+$("#space").addEventListener("reveal", ragAnim);
+$("#pipe").addEventListener("reveal", ragAnim);
+
+/* ---------- benchmark bars ---------- */
+$("#bench").addEventListener("reveal", () => $$("#bench .fl").forEach((f, i) => setTimeout(() => f.style.width = f.dataset.w + "%", i * 180)));
+
+/* ---------- bento spotlight ---------- */
+$$(".tile").forEach(t => t.addEventListener("pointermove", e => { const b = t.getBoundingClientRect(); t.style.setProperty("--mx", e.clientX - b.left + "px"); t.style.setProperty("--my", e.clientY - b.top + "px") }));
+
+/* ---------- product tour ---------- */
+const CAPS = ["Health, 24-hour KPIs, runs per hour, every agent and both providers at a glance.",
+  "Every run as a graph: branch conditions, skipped paths, timings and tokens. Note the masked title.",
+  "Workflow graph, YAML editor with templates and snippets, live metrics and a run panel.",
+  "Ingest a folder, see what was deduplicated and masked, then chat with citations."];
+let vi = 0, vtimer;
+const showV = i => { vi = i; $$("#frame img").forEach((m, k) => m.classList.toggle("on", k === i)); $$(".vtab").forEach((b, k) => b.setAttribute("aria-selected", k === i)); $("#vcap").textContent = CAPS[i] };
+$$(".vtab").forEach(b => b.onclick = () => { clearInterval(vtimer); showV(+b.dataset.i) });
+if (!RM) vtimer = setInterval(() => showV((vi + 1) % 4), 5000);
+const frame = $("#frame");
+function tiltFrame() {
+  if (RM) return; const b = frame.getBoundingClientRect(), vh = innerHeight;
+  const k = Math.max(0, Math.min(1, (vh - b.top) / (vh * .7)));
+  frame.style.setProperty("--tilt", (18 * (1 - k)).toFixed(2) + "deg"); frame.style.setProperty("--sc", (.94 + .06 * k).toFixed(3));
+}
+
+/* ---------- install terminal ---------- */
+const TERM = {
+  win: [["$ ", "git clone https://github.com/rahgoel2510/agent-hq.git && cd agent-hq", "cy"], ["$ ", "powershell -ExecutionPolicy Bypass -File .\\setup.ps1", "cy"], ["", "==> Checking prerequisites", ""], ["", "    OK  Docker is running · port 443 is available", "ok"], ["", "==> Building and starting containers", ""], ["", "    OK  agent-hq is healthy", "ok"], ["", "==> Exporting the gateway certificate authority", ""], ["", "    !!  this account has no admin rights → no-admin mode", "ma"], ["", "    OK  CA trusted for your account · Agent HQ shortcut created", "ok"], ["", "==> Verifying https://hub.goelagents.in", ""], ["", "    OK  /overview /agents /api/health → 200, certificate valid", "ok"], ["", "Agent HQ is ready.", "ok"]],
+  nix: [["$ ", "git clone https://github.com/rahgoel2510/agent-hq.git && cd agent-hq", "cy"], ["$ ", "./setup.sh", "cy"], ["", "==> Checking prerequisites", ""], ["", "    OK  Docker is running · port 443 is available", "ok"], ["", "==> Building and starting containers", ""], ["", "    OK  agent-hq is healthy", "ok"], ["", "==> Mapping hub.goelagents.in and trusting the CA (sudo)", ""], ["", "    OK  hosts entry and trusted CA in place", "ok"], ["", "==> Verifying https://hub.goelagents.in", ""], ["", "    OK  /overview /agents /api/health → 200, certificate valid", "ok"], ["", "Agent HQ is ready: https://hub.goelagents.in", "ok"]],
+};
+let termRun = 0;
+async function typeTerm(os) {
+  const my = ++termRun, pre = $("#termtxt"); pre.innerHTML = "";
+  for (const [p, txt, cls] of TERM[os]) {
+    if (my !== termRun) return;
+    const line = document.createElement("div"); pre.appendChild(line);
+    if (p) { for (let i = 0; i <= txt.length; i += 2) { if (my !== termRun) return; line.innerHTML = `<span class="fa">${p}</span><span class="${cls}">${esc(txt.slice(0, i))}</span><span class="caret"></span>`; await sleep(16) } line.innerHTML = `<span class="fa">${p}</span><span class="${cls}">${esc(txt)}</span>`; await sleep(350) }
+    else { line.innerHTML = `<span class="${cls}">${esc(txt)}</span>`; await sleep(txt.startsWith("==>") ? 420 : 260) }
+  }
+}
+$$(".ostab").forEach(b => b.onclick = () => { $$(".ostab").forEach(x => x.setAttribute("aria-selected", x === b)); typeTerm(b.dataset.os) });
+$("#term").addEventListener("reveal", () => typeTerm("win"));
+
+onScroll();
+})();
 </script>
 </body>
 </html>
